@@ -5,10 +5,10 @@
 <meta name="theme-color" content="#f4f3ef"><meta name="description" content="按 Lektion 学习德语词汇、介词与语法的互动练习平台">
 <meta name="application-name" content="德语学习">
 <meta name="apple-mobile-web-app-title" content="德语学习">
-<link rel="manifest" href="./manifest.webmanifest?v=3">
-<link rel="icon" href="./favicon-48.png" sizes="48x48" type="image/png">
-<link rel="icon" href="./icon-192.png?v=3" sizes="192x192" type="image/png">
-<link rel="apple-touch-icon" href="./icon-192.png?v=3">
+<link rel="manifest" href="./manifest.webmanifest?v=5">
+<link rel="icon" href="./favicon-48.png?v=5" sizes="48x48" type="image/png">
+<link rel="icon" href="./icon-192.png?v=5" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="./icon-192.png?v=5">
 <script id="install-listener">
 let installRequest = null;
 window.addEventListener('beforeinstallprompt', event => {
@@ -159,10 +159,10 @@ header .sub{color:#526571;max-width:80%}
 </dialog>
 <section id="homePage">
 <dialog id="installGuide" aria-labelledby="installHeading">
-<div class="install-head"><img width="44" height="44" src="./icon-192.png?v=3" alt=""><strong id="installHeading">安装「德语学习」</strong></div>
+<div class="install-head"><img width="44" height="44" src="./icon-192.png?v=5" alt=""><strong id="installHeading">安装「德语学习」</strong></div>
 <p id="installAdvice">如果浏览器提供「安装」，请优先选择它。用 Edge 时也可点 ☰ →「新增至電話」，确认预览中有绿色对勾再添加。</p>
 <p>仍显示灰色 G？请在安卓 Chrome 中打开本站，点 ⋮，找到添加到主屏幕或安装选项。不同浏览器的答题记录分开保存，换浏览器前请先在「答题记录」里导出进度。</p>
-<a href="./icon-512.png" download="Deutsch-Lernen.png">下载绿色图标</a>
+<a href="./icon-512.png?v=5" download="Deutsch-Lernen.png">下载德语学习图标</a>
 <div class="actions"><button class="btn" id="closeInstall">关闭</button><button class="btn primary" id="installNow" hidden>安装应用</button></div>
 </dialog>
 
@@ -173,7 +173,7 @@ header .sub{color:#526571;max-width:80%}
  </button>
  <div class="lesson-body" id="lessonBody"><div class="section-grid" id="sectionGrid"></div></div>
 </div>
-<div style="margin:14px 0;display:flex;justify-content:center"><button type="button" class="btn" id="installTools"><img src="./icon-192.png?v=3" alt="">添加到桌面</button></div>
+<div style="margin:14px 0;display:flex;justify-content:center"><button type="button" class="btn" id="installTools"><img src="./icon-192.png?v=5" alt="">添加到桌面</button></div>
 </section>
 <section id="sectionPage" hidden><button class="back" id="backHome">← 返回 Lektion 8</button><div class="card"><div class="qtopic" id="sectionCn"></div><h2 class="view-title" id="sectionTitle"></h2><p class="muted" id="sectionDesc" style="font-size:13px"></p><div class="stats"><div class="stat"><strong id="sectionTotal">0</strong><span>本区题目</span></div><div class="stat"><strong id="sectionDone">0</strong><span>已作答</span></div><div class="stat"><strong id="sectionAccuracy">—</strong><span>正确率</span></div></div><div class="topic-actions"><button class="btn primary" id="startSection">开始本区全部练习</button><button class="btn" id="openSectionRecord">查看本区记录</button></div></div><div class="topic-list" id="topicList"></div></section>
 <section id="quizPage" hidden><button class="back" id="backSection">← 返回知识点</button><div class="quiz-head"><div><div class="qtopic" id="quizSection"></div><div class="qnum" id="quizSub"></div></div><span class="badge" id="quizCount"></span></div><div class="progress"><span id="quizProgress" style="width:0%"></span></div><div class="quiz-layout"><aside class="card qnav"><h3>题目导航</h3><div class="qnav-grid" id="questionNav"></div><p class="tiny">绿色：答对　红色：答错　蓝框：当前题</p></aside><article class="card question-card"><div class="qtopic" id="questionTopic"></div><div class="stem" id="questionStem"></div><div class="cn" id="questionCn"></div><div id="diagramHost"></div><div class="options" id="optionList"></div><div class="feedback" id="feedback"></div><div class="actions"><button class="btn" id="prevQuestion" disabled>← 上一题</button><button class="btn" id="submitAnswer" disabled>提交答案</button><button class="btn" id="retryQuestion">重新作答</button><button class="btn primary" id="nextQuestion" disabled>下一题 →</button></div></article></div></section>

@@ -1,5 +1,5 @@
 const prefix = 'deutsch-lernen:lektion8:';
-const version = prefix + 'v4';
+const version = prefix + 'v5';
 const page = new URL('./index.html', self.registration.scope).href;
 const assets = ['index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'favicon-48.png', 'sync.js']
   .map(path => new URL(path, self.registration.scope).href);
