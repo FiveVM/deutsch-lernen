@@ -7,15 +7,14 @@
   const SESSION = 'deutsch-sync-v1:session';
   const PREFIX = 'deutsch-sync-v1:';
   const GUEST = 'guest';
-  const LESSON = 'Lektion 8';
+  const LEGACY_LESSON = 'Lektion 8';
   const el = $;
   const read = (key, fallback) => {
     try { return JSON.parse(localStorage.getItem(key) || 'null') ?? fallback; }
     catch { return fallback; }
   };
   function put(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
-  const freshState = () => ({answers:{}, answerTimes:{}, currentSection:'vocab',
-    currentIds:[], currentIndex:0, selected:null, lessonOpen:true, retrying:{}});
+  const freshState = defaultState;
   const accountStateKey = uid => uid === GUEST ? LEGACY_STORAGE_KEY : PREFIX+'state:'+uid;
   let session = read(SESSION, null);
   if (!session?.uid || !session.refresh || !session.access) session = null;
@@ -33,7 +32,7 @@
       const k=localStorage.key(i);
       if(k?.startsWith(pendingPrefix(uid))){
         const row=read(k,null);
-        if(row?.id && row?.question_id && row.lesson===LESSON) list.push(row);
+        if(row?.id && row?.question_id && qById(row.question_id) && row.lesson===lessonFor(qById(row.question_id))) list.push(row);
       }
     }
     return list;
@@ -74,15 +73,12 @@
     // Avoid replacing the question or its diagram while the user is answering.
   }
   function rowFor(q, choice, duration, timestamp=new Date().toISOString()) {
-    return {id:crypto.randomUUID(),lesson:LESSON,question_id:q.id,knowledge_point:q.point,
-      selected_answer:q.opts[choice].text,correct_answer:q.opts[q.answer].text,
-      is_correct:choice===q.answer,duration_seconds:duration,answered_at:timestamp};
+    if(!validAnswer(q,choice))throw Error('invalid_answer');
+    return {id:crypto.randomUUID(),lesson:lessonFor(q),question_id:q.id,knowledge_point:q.point,
+      selected_answer:encodeAnswer(q,choice),correct_answer:solutionLabel(q),
+      is_correct:grade(q,choice),duration_seconds:duration,answered_at:timestamp};
   }
-  function chooseIndex(row) {
-    const q=qById(row.question_id);
-    if(!q||row.lesson!==LESSON) return -1;
-    return q.opts.findIndex(o=>o.text===row.selected_answer);
-  }
+  function chooseIndex(row){return decodeAnswer(row);}
   // The local queue is durable before a submission is acknowledged in the UI.
   function enqueue(uid,row){
     put(pendingPrefix(uid)+row.id,row);
@@ -91,7 +87,7 @@
     state.answerTimes ||= {};
     for(const row of list) {
       const i=chooseIndex(row);
-      if(i<0)continue;
+      if(i===undefined)continue;
       const stamp=stampFor(row);
       if((state.answerTimes[row.question_id]||'')<=stamp){
         state.answers[row.question_id]=i; state.answerTimes[row.question_id]=stamp;
@@ -101,19 +97,19 @@
   }
   function updateHistoryView() {
     const all=combined(history,pending(scope));
-    const correct=all.filter(r=>r.is_correct).length;
+    const evaluated=all.filter(r=>r.is_correct===true||r.is_correct===false); const correct=evaluated.filter(r=>r.is_correct===true).length;
     el('historyTotal').textContent=String(all.length);
-    el('historyRate').textContent=all.length?Math.round(correct/all.length*100)+'%':'—';
+    el('historyRate').textContent=evaluated.length?Math.round(correct/evaluated.length*100)+'%':'—';
     const known=all.filter(r=>r.duration_seconds!==null && Number.isFinite(r.duration_seconds));
     el('historyTime').textContent=known.length?Math.round(known.reduce((sum,r)=>sum+r.duration_seconds,0)/60)+' 分钟':'—';
     const today=new Date().toLocaleDateString();
     const todays=all.filter(r=>new Date(r.answered_at).toLocaleDateString()===today);
-    const todayCorrect=todays.filter(r=>r.is_correct).length;
-    el('historyToday').textContent='今日 '+todays.length+' 次作答 · '+(todays.length?Math.round(todayCorrect/todays.length*100)+'% 正确':'暂无作答');
+    const todayGraded=todays.filter(r=>r.is_correct===true||r.is_correct===false);const todayCorrect=todayGraded.filter(r=>r.is_correct===true).length;
+    el('historyToday').textContent='今日 '+todays.length+' 次作答 · '+(todayGraded.length?Math.round(todayCorrect/todayGraded.length*100)+'% 正确':todays.length?'含自评，暂无客观评分':'暂无作答');
     const weak=el('weakPoints');weak.replaceChildren();
     const points=new Map();
     for(const row of all){
-      const point=qById(row.question_id)?.point || row.knowledge_point || LESSON;
+      if(row.is_correct===null)continue; const q=qById(row.question_id);const point=(q?unitLabel(q)+' · '+q.point:row.knowledge_point||row.lesson);
       const group=points.get(point)||{point,attempts:0,errors:0};
       group.attempts++;if(!row.is_correct)group.errors++;points.set(point,group);
     }
@@ -137,10 +133,10 @@
       const date=new Date(row.answered_at);
       note.textContent=(q?.point||row.knowledge_point||row.lesson)+' · '+(Number.isFinite(+date)?date.toLocaleString('zh-CN',{hour12:false}):'时间未知');
       const answer=document.createElement('div');answer.className='tiny';
-      answer.textContent='你的答案 '+row.selected_answer+' · 正确答案 '+row.correct_answer;
+      const decoded=decodeAnswer(row); answer.textContent='你的答案 '+(q&&decoded!==undefined?answerLabel(q,decoded):row.selected_answer)+' · '+(row.is_correct===null?'自评题，不计正确率':'正确答案 '+row.correct_answer);
       body.append(name,note,answer);
-      const result=document.createElement('span');result.className=row.is_correct?'history-ok':'history-bad';
-      result.textContent=row.is_correct?'答对':'答错';
+      const result=document.createElement('span');result.className=row.is_correct===null?'history-neutral':row.is_correct?'history-ok':'history-bad';
+      result.textContent=row.is_correct===null?'自评':row.is_correct?'答对':'答错';
       item.append(body,result);host.appendChild(item);
     }
     if(!all.length)host.textContent='暂无历次记录。提交答案后自动记录。';
@@ -155,7 +151,7 @@
     const loaded=read(STORAGE_KEY,null);
     state={...freshState(),...(loaded?.answers?loaded:{})};
     state.selected=null;state.retrying={};
-    activeList=[]; activeTitle='';
+    resetQuestion(); activeList=[]; activeTitle=''; recordSubset=null; recordScope='all'; wrongScope='all';
     history=read(cacheKey(uid),[]);
     if(!Array.isArray(history))history=[];
     historyComplete=false; lastSync=null;
@@ -168,7 +164,7 @@
     const existing=new Set(events.map(row=>row.question_id));
     for(const [qid,choice] of Object.entries(state.answers)){
       const q=qById(qid);
-      if(q?.opts[choice] && !existing.has(qid)){
+      if(validAnswer(q,choice) && !existing.has(qid)){
         enqueue(uid,rowFor(q,choice,null));
       }
     }
@@ -268,11 +264,11 @@
         for(;;){
           const params=new URLSearchParams({
             select:'id,lesson,question_id,knowledge_point,selected_answer,correct_answer,is_correct,duration_seconds,answered_at',
-            user_id:'eq.'+uid,lesson:'eq.'+LESSON,order:'id.asc',limit:'500'});
+            user_id:'eq.'+uid,lesson:LESSON_FILTER,order:'id.asc',limit:'500'});
           if(cursor)params.set('id','gt.'+cursor);
           const page=await authRequest(uid,'/rest/v1/answer_records?'+params);
           if(!Array.isArray(page))throw Error('Unexpected response');
-          rows.push(...page);
+          rows.push(...page.filter(row=>qById(row.question_id)&&row.lesson===lessonFor(qById(row.question_id))));
           if(page.length===0)break;
           const next=page[page.length-1]?.id;
           if(!next||next===cursor)throw Error('Invalid pagination');
@@ -329,7 +325,7 @@
     },
     onImport(added){
       for(const id of Object.keys(added)){
-        const q=qById(id); if(q?.opts[added[id]])saveAttempt(q,added[id]);
+        const q=qById(id); if(validAnswer(q,added[id]))saveAttempt(q,added[id]);
       }
     }
   };
@@ -392,7 +388,7 @@
     const events=combined(history,pending(scope));
     if(!events.length){el('historyMessage').textContent='暂无可导出的历史记录。';return;}
     const blob=new Blob([JSON.stringify({format:'deutsch-lernen-attempts-v1',
-      lesson:LESSON,complete:historyComplete,exported_at:new Date().toISOString(),records:events},null,2)],{type:'application/json'});
+      lesson:'Vorkurs–Lektion 9 + 历史题库',complete:historyComplete,exported_at:new Date().toISOString(),records:events},null,2)],{type:'application/json'});
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);
     a.download='Deutsch-Lernen-history-'+new Date().toISOString().slice(0,10)+'.json';
     document.body.append(a);a.click();a.remove();
