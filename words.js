@@ -1,5 +1,6 @@
-import * as E from './vocab-engine.js?v=11';
-import * as Store from './word-store.js?v=11';
+import * as E from './vocab-engine.js?v=12';
+import * as Store from './word-store.js?v=12';
+import {studyFaces,nounLabel,presentTable} from './word-grammar.js?v=12';
 
 const $=id=>document.getElementById(id);
 const root=$('wordsPage'),view=$('vView'),dialog=$('vDialog'),account=window.wordAccount;
@@ -100,7 +101,7 @@ async function sync(full=false){
 }
 async function loadWords(){
  if(base)return;
- if(!fetching)fetching=fetch('./words.json?v=11').then(async r=>{
+ if(!fetching)fetching=fetch('./words.json?v=12').then(async r=>{
    if(!r.ok)throw Error('missing');const data=await r.json();
    if(!Array.isArray(data)||!data.length)throw Error('invalid');
    base=data;
@@ -220,25 +221,36 @@ const speechSettings=(cls='v-link')=>'<button type="button" class="'+cls+'" data
 const soundButton=(c,slow=false)=>btn((slow?'slow:':'say:')+c.id,slow?'慢速':ic('sound',21),slow?'v-link':'v-icon v-speaker','aria-label="'+(slow?'慢速朗读':'德语发音')+'"');
 const textRow=(label,value)=>value?'<div class="v-info"><span>'+h(label)+'</span><div>'+h(value)+'</div></div>':'';
 const caseLabel={Akk:'Akk. 第四格',Dat:'Dat. 第三格',Dir:'方向补足语',Sit:'情境补足语',Adj:'形容词补足语'};
+function presentMarkup(c){
+ if(c.pos!=='verb')return '';
+ const table=presentTable(c,base||[]);
+ if(!table)return '<div class="v-conjugation"><div class="v-conj-head">现在时变位 · Präsens</div><p class="v-sub">暂未录入可核对的变位，避免显示不准确的词形。</p></div>';
+ const formHtml=({text,highlight})=>highlight?h(text.slice(0,highlight[0]))+'<mark class="v-conj-mark">'+h(text.slice(highlight[0],highlight[1]))+'</mark>'+h(text.slice(highlight[1])):h(text);
+ return '<div class="v-conjugation"><div class="v-conj-head">'+h(table.title)+'</div><table class="v-conj-table" aria-label="'+h(table.title)+'"><tbody>'+table.rows.map(r=>'<tr><th scope="row">'+h(r.person)+'</th><td lang="de">'+formHtml(r)+'</td></tr>').join('')+'</tbody></table>'+(table.note?'<p class="v-conj-note">'+h(table.note)+'</p>':'')+'</div>';
+}
+function presentNotes(c){
+ const note=String(c.grammarNotes||'');
+ // Do not display past/perfect-tense notes in the current present-tense lesson.
+ return note.replace(/完成时助动词按用法：[^。]*。/g,'').replace(/情态动词第二分词为单独使用时形式；[^。]*。/g,'').replace(/常用变位：[^。]*。/g,'').trim();
+}
 function details(c){
- const v=c.verbForms,g=c.government||{};
+ const g=c.government||{};
  const plus=(g.nominalComplements||[]).map(x=>(caseLabel[x.case]||x.case)+(x.optional?'（可选）':''));
  const prep=(g.prepositionalComplements||[]).map(x=>x.preposition+' + '+(caseLabel[x.case]||x.case)+(x.optional?'（可选）':''));
  const refl=(g.reflexiveComplements||[]).map(x=>x.pronoun+' '+(caseLabel[x.case]||x.case));
  const notes=[...plus,...prep,...refl,...(g.otherComplements||[]).map(v=>caseLabel[v]||v)];
- const plural=c.plural?.length?c.plural.join(' / '):({usually_singular:'通常用单数',plural_only_in_textbook:'本课只列复数',adjectival_declension:'按形容词变格'})[c.pluralStatus];
- const lines=textRow('词性',c.gender?.length?c.gender.map(x=>({m:'阳性',n:'中性',f:'阴性'})[x]).join(' / ')+'名词':'')+textRow('冠词',c.article)+textRow('复数',plural)+textRow('可分前缀',c.separablePrefix)+
- (v?textRow('虚拟式 II · 第三人称单数',v.konjunktivII3)+textRow('现在时 · 第三人称单数'+(v.konjunktivII3?'（'+v.conjugationBasis+'）':''),v.praesens3)+textRow('过去时 · 第三人称单数',v.praeteritum3)+textRow('完成时',[v.perfektAux,v.partizip2].filter(Boolean).join(' + ')):'')+
- textRow('支配格',g.prepositionCases?.map(v=>caseLabel[v]||v).join(' / '))+textRow('搭配',notes.join(' · '))+textRow('用法',c.grammarNotes);
+ // Noun article and plural are now in the revealed heading; no duplicate rows.
+ const lines=presentMarkup(c)+textRow('支配格',g.prepositionCases?.map(v=>caseLabel[v]||v).join(' / '))+textRow('搭配',notes.join(' · '))+textRow('用法',presentNotes(c));
  return !lines&&!c.example?.de?'':'<div class="v-details">'+lines+(c.example?.de?'<div class="v-example"><div lang="de">'+h(c.example.de)+'</div>'+btn('example:'+c.id,ic('sound',16)+'朗读例句','v-link','aria-label="朗读德语例句"')+'<details><summary>查看例句翻译</summary>'+h(c.example.zh)+'</details></div>':'')+'</div>';
 }
+const nounNotes=notes=>notes.length?'<div class="v-noun-notes">'+notes.map(n=>'<span>'+h(n)+'</span>').join(' · ')+'</div>':'';
 function study(){
  const item=E.currentEntry(session);
  if(!item){screen='summary';summary();return;}
  const c=byId.get(item.cardId),revealed=session.revealed;
  const de=item.direction==='de-zh',sum=E.sessionSummary(session);
  if(!c){view.innerHTML=subNav('背单词')+'本词卡暂不可用。'+btn('skip','跳过','v-link');return;}
- const front=de?c.display:c.zh,back=de?c.zh:c.display;
+ const {front,back,notes}=studyFaces(c,session,item.direction);
  const controls=(de||revealed)?'<div class="v-sound">'+soundButton(c)+soundButton(c,true)+speechSettings()+'</div>':'';
  view.innerHTML=`<div class="v-study">
   ${subNav(modes[session.mode],btn('auto',ic('sound',17)+'自动朗读','v-link v-auto',picked(settings.auto,true)))}
@@ -248,8 +260,9 @@ function study(){
    <div class="v-line"><span class="v-sub">${h(unitsText(c))} · ${h(c.posZh)}</span>${starButton(c)}</div>
    <div class="v-prompt ${revealed?'v-open':''}">
     <div class="v-word ${front.length>22?'v-long':''}" lang="${de?'de':'zh-CN'}">${h(front)}</div>
+    ${de&&revealed?nounNotes(notes):''}
     ${de?controls:''}
-    ${revealed?`<div class="v-meaning ${!de?'v-de':''}" lang="${de?'zh-CN':'de'}">${h(back)}</div>${!de?controls:''}`:''}
+    ${revealed?`<div class="v-meaning ${!de?'v-de':''}" lang="${de?'zh-CN':'de'}">${h(back)}</div>${!de?nounNotes(notes)+controls:''}`:''}
    </div>
    ${revealed?details(c):btn('reveal',ic('eye',21)+(de?'查看释义':'查看德语'),'v-reveal')}
   </div>
@@ -299,10 +312,11 @@ function modal(title,body){
 function detail(id){
  const c=byId.get(id);if(!c)return;
  const past=E.cardHistory(idx.logs,id).reverse(),p=idx.progress[id];
+ const display=c.pos==='noun'?nounLabel(c,null,true):{text:c.display,notes:[]};
  const speech=window.DLGermanSpeech,custom=id.startsWith('user-vocab-')&&!speech?.hasAudio(c.display);
  const localAudio=custom?'<div class="v-audio-local"><strong>本机音频</strong><p class="v-sub">'+(speech?.localHas(owner,id,c.display)?'已添加音频。':'尚未收录该词的内置音频。')+' 可添加不超过 3 MB 的 MP3、M4A 或 WAV。仅存本机，不同步。</p><input id="vLocalAudio" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg" aria-label="添加本机词汇音频">'+(speech?.localHas(owner,id,c.display)?'<button id="vRemoveAudio" type="button" class="v-link">删除本机音频</button>':'')+'</div>':'';
  modal('词卡详情','<div class="v-line"><span class="v-sub">'+h(unitsText(c))+' · '+h(c.posZh)+(c.units.length?' · '+h(sources[c.sourceLayer]):'')+'</span>'+starButton(c)+'</div>'+
- '<div class="v-center"><strong lang="de">'+h(c.display)+'</strong><div class="v-sound">'+soundButton(c)+soundButton(c,true)+speechSettings()+'</div><p>'+h(c.zh)+'</p></div>'+localAudio+details(c)+
+ '<div class="v-center"><strong lang="de">'+h(display.text)+'</strong>'+nounNotes(display.notes)+'<div class="v-sound">'+soundButton(c)+soundButton(c,true)+speechSettings()+'</div><p>'+h(c.zh)+'</p></div>'+localAudio+details(c)+
  (p?'<h3>下次复习 · '+(E.isDue(p)?'已到期':date(p.dueAt))+'</h3>':'')+
  '<details class="v-past"><summary>历次自评（'+past.length+'）</summary>'+past.map(x=>'<div class="v-line v-sub">'+date(x.at)+' · '+dirs[x.direction]+'<b>'+grades[x.rating]+'</b></div>').join('')+'</details>'+
  (id.startsWith('user-vocab-')?btn('archive:'+id,idx.archived.has(id)?'恢复此词':'停用此词，保留历史记录','v-link'):''));
@@ -423,7 +437,7 @@ async function dispatch(act,target){
    }else render();return;
   }
   case 'start':case 'again':case 'restart':await begin(cmd==='restart');return;
-  case 'reveal':session=E.reveal(session);render();autoRead();requestAnimationFrame(()=>{const area=view.querySelector('.v-grades');if(area&&area.getBoundingClientRect().bottom>innerHeight)area.scrollIntoView({block:'end'});});return;
+  case 'reveal':session=E.reveal(session);render();autoRead();requestAnimationFrame(()=>{const word=view.querySelector('.v-prompt');if(word&&word.getBoundingClientRect().top<0)word.scrollIntoView({block:'start'});});return;
   case 'grade':case 'skip':{
    const q=E.currentEntry(session);if(!q||cmd==='grade'&&!session.revealed)return;
    const now=Date.now(),s=session;

@@ -1,23 +1,24 @@
 // Cache one verified release at a time, never mix JS/JSON assets from different deployments.
 const prefix='deutsch-lernen:lektion8:';
-const version=prefix+'v11-cache-refresh';
+const version=prefix+'v12-word-grammar';
 const checks={
- "index.html": "ed20452a44de398f4bb60b20368cb352d66d49c86db07aa0c29e065de56547d3",
- "start-v11.html": "ed20452a44de398f4bb60b20368cb352d66d49c86db07aa0c29e065de56547d3",
- "audio-index.js?v=11": "90e7769932e90806d7d813cf38002d512f069a071e7b028a2aea6236dbbdd089",
- "speech.js?v=11": "1a30f9042de9b51e16160c7bcb92b6d8d9dbc745d3853dfa52837a9504314ed9",
- "release.js?v=11": "aba2b121e48905dc1279e4ae1957ca505f0021bfeb0060d1cd54028ae8d8c660",
- "sync.js?v=11": "be2a3fce00a382e4d87030edb390a4f4f505b257b829f4269c7b98a677afcbd7",
- "course.js?v=11": "48c2815ca36ec4a63dd216a6ca4c972a9496ef289b19b7967c10e635c5f69179",
- "legacy.js?v=11": "bd06a673dcbf3fff7db87997332f9318084b7c239783a45409fcc8e598dbb23b",
- "legacy-diagram.js?v=11": "813f819bbd1cf9cefd90c166e918554d895e610bcbc75d126ee7b4afae5317d5",
- "app.js?v=11": "ba12b56b64ce40646e1b17255e8544b68a401b827087fe0af4e0b08dbb0e7b07",
- "app.css?v=11": "14a005f940f5f3badab9ffac67662e48812b757977c16260bea7d1e5e1a9b8e7",
- "words.json?v=11": "6e7736261a51b596a8c3bfb82c29ec7d2a153d32efc2af663e71a66ec2a7c692",
- "words.css?v=11": "7583d3c6118cacf424538a4f8b3325847daeebf63600c244a6e41652d5e827e8",
- "words.js?v=11": "3e46b2340af66af29236fe4674098ecf2d4cf6a8e5360b81c8ddab09b6d17008",
- "vocab-engine.js?v=11": "fa9da1759cffdbea2036351ef3cb9721c030230ae8d7a8b31b699bedc948e6c9",
- "word-store.js?v=11": "e14d75e6c56231baf6855b729b366cd6a997af082bc205062225da319a1f013c",
+ "index.html": "b66473d2039c420e3b16a81f5c1861fae0aedd92a9cb870e60d5a035079d7c28",
+ "start-v12.html": "b66473d2039c420e3b16a81f5c1861fae0aedd92a9cb870e60d5a035079d7c28",
+ "audio-index.js?v=12": "90e7769932e90806d7d813cf38002d512f069a071e7b028a2aea6236dbbdd089",
+ "speech.js?v=12": "1a30f9042de9b51e16160c7bcb92b6d8d9dbc745d3853dfa52837a9504314ed9",
+ "release.js?v=12": "407a74af306cc5c8bcb8cb127fa1ac11bc2ec4abb16ef5dd15cd075146316459",
+ "sync.js?v=12": "be2a3fce00a382e4d87030edb390a4f4f505b257b829f4269c7b98a677afcbd7",
+ "course.js?v=12": "48c2815ca36ec4a63dd216a6ca4c972a9496ef289b19b7967c10e635c5f69179",
+ "legacy.js?v=12": "bd06a673dcbf3fff7db87997332f9318084b7c239783a45409fcc8e598dbb23b",
+ "legacy-diagram.js?v=12": "813f819bbd1cf9cefd90c166e918554d895e610bcbc75d126ee7b4afae5317d5",
+ "app.js?v=12": "ba12b56b64ce40646e1b17255e8544b68a401b827087fe0af4e0b08dbb0e7b07",
+ "app.css?v=12": "14a005f940f5f3badab9ffac67662e48812b757977c16260bea7d1e5e1a9b8e7",
+ "words.json?v=12": "6e7736261a51b596a8c3bfb82c29ec7d2a153d32efc2af663e71a66ec2a7c692",
+ "words.css?v=12": "16eaeec21bfa99fc9eb1f5f65f86fba60b358030184ad67eee5f6bce4dc6f67a",
+ "words.js?v=12": "c1b6fca1bf3f1f40fccd4bdc696eb98046712481b17f8e1464d1cffd5527cdfa",
+ "vocab-engine.js?v=12": "fa9da1759cffdbea2036351ef3cb9721c030230ae8d7a8b31b699bedc948e6c9",
+ "word-store.js?v=12": "85daaf085f96231730d5228c11618c21c088bcc8206c9e7e951df59a70e096eb",
+ "word-grammar.js?v=12": "ae07298cfb17be13e205e7b31927d50cf35bc91450dfc6bda8bdb4e6706da2ef",
  "manifest.webmanifest?v=5": "8cfe4ced29786cc1a18408c0914bcd45a52993556f35ca9b1b7d8753d1d5d224",
  "icon-192.png?v=5": "61d62c345d9bdbcecab5b77ad99072728b04d0c58c1729c3aabfc4955e7d4502",
  "icon-512.png?v=5": "de012de67da00422f7a038eb510ae8192c2c3c8e053426de20098144263efa9d",
@@ -28,7 +29,7 @@ const checks={
 const absolute=path=>new URL(path,self.registration.scope).href;
 const assets=new Map(Object.entries(checks).map(([p,h])=>[absolute(p),h]));
 const page=absolute('index.html');
-const release=11;
+const release=12;
 self.addEventListener('message',event=>{
  if(event.data?.type==='DL_GET_RELEASE')event.ports[0]?.postMessage({release});
 });
@@ -139,7 +140,7 @@ self.addEventListener('fetch',event=>{
   })());return;
  }
  // Only old release-pinned files may use the previous cache; never intercept API calls.
- if(/^[?]v=(?:[56789]|10)$/.test(u.search)||/\/(vocab-engine|word-store)\.js$/.test(u.pathname)&&!u.search){
+ if(/^[?]v=(?:[56789]|10|11)$/.test(u.search)||/\/(vocab-engine|word-store)\.js$/.test(u.pathname)&&!u.search){
   event.respondWith((async()=>{
    const keys=(await caches.keys()).filter(k=>k.startsWith(prefix)&&k!==version).reverse();
    for(const k of keys){const c=await caches.open(k);const old=await c.match(req)||await c.match(u.origin+u.pathname);if(old)return old;}

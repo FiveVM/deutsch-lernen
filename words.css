@@ -258,3 +258,17 @@ body.word-view{background:#f6f8fa;color:#213945;--v-ink:#203845;--v-blue:#285f77
 #wordsPage .v-sound [data-speech-settings]{white-space:nowrap;font-size:12px}
 #wordsPage .v-audio-local{margin:12px 0;padding:12px;border:1px solid var(--v-line);border-radius:12px}
 #wordsPage .v-audio-local input{display:block;width:100%;font:inherit;max-width:100%;margin:8px 0}
+
+/* Revealed grammar: text and a compact table, matching the existing warm-accent palette. */
+.v-noun-notes{font-size:13px;font-weight:480;color:#536a77;line-height:1.5;overflow-wrap:anywhere}
+.v-prompt .v-noun-notes{margin-top:-12px}
+.v-conjugation{border:1px solid #dce6eb;border-radius:12px;padding:12px 15px;background:#f7fafb;min-width:0}
+.v-conj-head{font-size:14px;font-weight:680;color:#35586a;margin-bottom:8px}
+.v-conj-table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.45;text-align:left;table-layout:fixed}
+.v-conj-table th,.v-conj-table td{padding:7px 6px;border-bottom:1px solid #e3ebee;vertical-align:middle;overflow-wrap:anywhere}
+.v-conj-table th{width:39%;color:#526b78;font-weight:480}
+.v-conj-table td{font-weight:580;color:#28485b}
+.v-conj-table tr:last-child>*{border:0}
+.v-conj-mark{color:#8b541c;background:#faecd8;border-radius:3px;padding:0 1px;font-weight:750}
+.v-conj-note{color:#795222;font-size:12px;line-height:1.55;margin:8px 0 0}
+@media(max-width:380px){.v-conjugation{padding:10px 9px}.v-conj-table{font-size:14px}.v-conj-table th{width:43%}}

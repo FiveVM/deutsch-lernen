@@ -3,23 +3,23 @@ import hashlib,json
 a=Path(__file__).resolve().parents[1]
 import argparse
 parser=argparse.ArgumentParser();parser.add_argument("--index-sha");args=parser.parse_args()
-(a/"start-v11.html").write_bytes((a/"index.html").read_bytes())
+(a/"start-v12.html").write_bytes((a/"index.html").read_bytes())
 release={
  'index.html':'index.html',
- 'start-v11.html':'start-v11.html',
- **{f:f+'?v=11' for f in ['audio-index.js','speech.js','release.js','sync.js','course.js','legacy.js','legacy-diagram.js','app.js','app.css','words.json','words.css','words.js','vocab-engine.js','word-store.js']},
+ 'start-v12.html':'start-v12.html',
+ **{f:f+'?v=12' for f in ['audio-index.js','speech.js','release.js','sync.js','course.js','legacy.js','legacy-diagram.js','app.js','app.css','words.json','words.css','words.js','vocab-engine.js','word-store.js','word-grammar.js']},
  **{f:f+'?v=5' for f in ['manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable.png','favicon-48.png']},
  'icon.svg':'icon.svg'
 }
 digests={url:(args.index_sha if f=='audio-index.js' and args.index_sha else hashlib.sha256((a/f).read_bytes()).hexdigest()) for f,url in release.items()}
 s="""// Cache one verified release at a time, never mix JS/JSON assets from different deployments.
 const prefix='deutsch-lernen:lektion8:';
-const version=prefix+'v11-cache-refresh';
+const version=prefix+'v12-word-grammar';
 const checks=CHECKS;
 const absolute=path=>new URL(path,self.registration.scope).href;
 const assets=new Map(Object.entries(checks).map(([p,h])=>[absolute(p),h]));
 const page=absolute('index.html');
-const release=11;
+const release=12;
 self.addEventListener('message',event=>{
  if(event.data?.type==='DL_GET_RELEASE')event.ports[0]?.postMessage({release});
 });
@@ -130,7 +130,7 @@ self.addEventListener('fetch',event=>{
   })());return;
  }
  // Only old release-pinned files may use the previous cache; never intercept API calls.
- if(/^[?]v=(?:[56789]|10)$/.test(u.search)||/\\/(vocab-engine|word-store)\\.js$/.test(u.pathname)&&!u.search){
+ if(/^[?]v=(?:[56789]|10|11)$/.test(u.search)||/\\/(vocab-engine|word-store)\\.js$/.test(u.pathname)&&!u.search){
   event.respondWith((async()=>{
    const keys=(await caches.keys()).filter(k=>k.startsWith(prefix)&&k!==version).reverse();
    for(const k of keys){const c=await caches.open(k);const old=await c.match(req)||await c.match(u.origin+u.pathname);if(old)return old;}
