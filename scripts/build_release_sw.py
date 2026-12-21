@@ -3,20 +3,26 @@ import hashlib,json
 a=Path(__file__).resolve().parents[1]
 import argparse
 parser=argparse.ArgumentParser();parser.add_argument("--index-sha");args=parser.parse_args()
+(a/"start-v11.html").write_bytes((a/"index.html").read_bytes())
 release={
  'index.html':'index.html',
- **{f:f+'?v=10' for f in ['audio-index.js','speech.js','sync.js','course.js','legacy.js','legacy-diagram.js','app.js','app.css','words.json','words.css','words.js','vocab-engine.js','word-store.js']},
+ 'start-v11.html':'start-v11.html',
+ **{f:f+'?v=11' for f in ['audio-index.js','speech.js','release.js','sync.js','course.js','legacy.js','legacy-diagram.js','app.js','app.css','words.json','words.css','words.js','vocab-engine.js','word-store.js']},
  **{f:f+'?v=5' for f in ['manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable.png','favicon-48.png']},
  'icon.svg':'icon.svg'
 }
 digests={url:(args.index_sha if f=='audio-index.js' and args.index_sha else hashlib.sha256((a/f).read_bytes()).hexdigest()) for f,url in release.items()}
 s="""// Cache one verified release at a time, never mix JS/JSON assets from different deployments.
 const prefix='deutsch-lernen:lektion8:';
-const version=prefix+'v10-neural-audio';
+const version=prefix+'v11-cache-refresh';
 const checks=CHECKS;
 const absolute=path=>new URL(path,self.registration.scope).href;
 const assets=new Map(Object.entries(checks).map(([p,h])=>[absolute(p),h]));
 const page=absolute('index.html');
+const release=11;
+self.addEventListener('message',event=>{
+ if(event.data?.type==='DL_GET_RELEASE')event.ports[0]?.postMessage({release});
+});
 self.addEventListener('install',event=>{
  event.waitUntil((async()=>{
   const cache=await caches.open(version);
@@ -81,7 +87,29 @@ self.addEventListener('fetch',event=>{
  const audio=/^audio\\/([a-f0-9]{64})\\.mp3$/.exec(path);
  if(audio){event.respondWith(audioResponse(req,u.href,audio[1]));return;}
  const root=u.pathname===new URL(self.registration.scope).pathname||u.pathname===new URL(page).pathname;
- const key=req.mode==='navigate'&&root?page:u.href;
+ // Recognize current and older rescue paths, but never intercept a newer
+ // rescue path: it must remain reachable through a previously installed worker.
+ const rescue=/^start-v([1-9]\\d*)\\.html$/.exec(u.pathname.slice(new URL(self.registration.scope).pathname.length));
+ const entry=rescue&&Number(rescue[1])<=release;
+ const key=req.mode==='navigate'&&(root||entry)?page:u.href;
+ // Check the network on navigation; never mix a newer HTML with old verified scripts.
+ // On slow/offline connections continue using the complete cached release.
+ if(req.mode==='navigate'&&(root||entry)){
+  const check=(async()=>{
+   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),2500);
+   try{
+    const response=await fetch(page,{cache:'reload',signal:controller.signal});
+    if(!response.ok||response.redirected)return null;
+    const bytes=await response.clone().arrayBuffer();
+    const hash=[...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(b=>b.toString(16).padStart(2,'0')).join('');
+    if(hash!==assets.get(page))return null;
+    const cache=await caches.open(version);await cache.put(page,response.clone()).catch(()=>{});return response;
+   }catch{return null;}finally{clearTimeout(timer);}
+  })();
+  event.waitUntil(check.then(result=>{if(!result&&self.navigator.onLine!==false)return self.registration.update().catch(()=>{});}));
+  event.respondWith(check.then(async result=>result||await(await caches.open(version)).match(page)||new Response('请联网打开德语学习并重新检查更新。',{status:503,headers:{'Content-Type':'text/plain;charset=utf-8'}})));
+  return;
+ }
  let resolved=key;
  if(!assets.has(resolved)&&!u.search){
   const icon=absolute(u.pathname.split('/').at(-1)+'?v=5');
@@ -102,7 +130,7 @@ self.addEventListener('fetch',event=>{
   })());return;
  }
  // Only old release-pinned files may use the previous cache; never intercept API calls.
- if(/^[?]v=[56789]$/.test(u.search)||/\\/(vocab-engine|word-store)\\.js$/.test(u.pathname)&&!u.search){
+ if(/^[?]v=(?:[56789]|10)$/.test(u.search)||/\\/(vocab-engine|word-store)\\.js$/.test(u.pathname)&&!u.search){
   event.respondWith((async()=>{
    const keys=(await caches.keys()).filter(k=>k.startsWith(prefix)&&k!==version).reverse();
    for(const k of keys){const c=await caches.open(k);const old=await c.match(req)||await c.match(u.origin+u.pathname);if(old)return old;}

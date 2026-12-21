@@ -171,7 +171,11 @@
   const el=id=>document.getElementById(id);
   const rate=el('speechRate'),sample=el('speechSample'),output=el('speechFeedback'),test=el('speechTest'),
    enable=el('speechDevice'),load=el('speechDownload'),progress=el('speechProgress'),progressText=el('speechCacheState');
-  const render=s=>{
+  const direct=el('speechDirect');
+  const renderDirect=()=>{if(!direct)return;const entry=item(sample.value);direct.hidden=!entry;if(entry)direct.href=urlOf(entry[0]);};
+  sample.addEventListener('change',renderDirect);
+  direct?.addEventListener('click',()=>stop('preview'));
+  const render=s=>{renderDirect();
    rate.value=String(s.rate);enable.checked=s.deviceFallback;
    el('speechState').textContent=s.available?'Thorsten · 德国德语（内置神经语音）':s.message;
    el('speechDeviceState').textContent=s.deviceVoice?'本机已检测到德国德语音色。':'本机没有德国德语音色；不影响内置音频。';

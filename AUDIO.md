@@ -8,3 +8,12 @@
 - 构建：`scripts/build_audio.py --voice /path/to/de_DE-thorsten-high.onnx`（Piper 1.3.0, imageio-ffmpeg 0.6.0），`python scripts/build_release_sw.py`。下一次新增课本词汇：用新的词库、题库重新生成音频和索引；更新当前版本数量断言和缓存版本。生成工作流只在 `audio-rebuild-v10` 暂存分支运行，未自动推送生产。
 - 核验：GitHub Actions 生成成功、全部索引对应实际文件和大小；抽样 12 段实际 MP3 下载后校验哈希、解码；实际播放测试覆盖无德语系统语音的触摸浏览器、词卡、例句、听力、试听、缓存后断网。自动化不能替代人工逐项听辨，设备可能限制自动播放，手动按钮仍可使用。
 - 本版测试：`node tests/speech-test.cjs`、`node tests/audio-integrity.cjs`（完整生成资产树）、`node tests/stage5-audit.cjs`、`node tests/core-sync.cjs`、`node --test tests/words-test.mjs`。
+
+
+## V11 更新入口与缓存修复
+
+- 旧版 V9/V10 的 Service Worker 会将带查询参数的首页导航映射到旧缓存，因此只加 `?v=11` 并不可靠。V11 提供独立入口 `start-v11.html?v=11#words`，与原站同源，保留现有 localStorage/IndexedDB、登录和同步记录。
+- 首页导航优先检查网络，只有哈希匹配完整当前版本才使用网络页面；否则继续使用已校验完整的缓存，同时检查新版本。V11 及后续版本使用版本握手。新缓存激活时提示用户在完成当前题目后刷新；发音设置/课程页可手动检查更新。旧入口可能需要联网打开一次新版救援入口。
+- 原版 1364 段 MP3 和所有题库、单词、学习数据库不变。发音设置新增直接打开选中音频的链接，便于独立播放排查。
+- 后续发布需要统一升级页面和资源版本、Service Worker 缓存版本及 release.js 的 RELEASE，重新生成 sw.js 和新版本独立入口；旧的独立入口仍由较新的 Worker 导向已验证的当前首页，不应拦截将来的入口。
+- 用实际 V9/V10 旧缓存、触屏浏览器、空系统语音列表验证：旧首页被缓存（即使更换查询参数），新路径可直接访问；试听真实 die MP3；答题、背词自评记录保留；新版 Worker 激活后首页为 V11；断网重开及缓存音频播放成功。测试不是在使用者本人设备上执行的，仍需真机点击试听验收。

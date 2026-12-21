@@ -1,5 +1,5 @@
-import * as E from './vocab-engine.js?v=10';
-import * as Store from './word-store.js?v=10';
+import * as E from './vocab-engine.js?v=11';
+import * as Store from './word-store.js?v=11';
 
 const $=id=>document.getElementById(id);
 const root=$('wordsPage'),view=$('vView'),dialog=$('vDialog'),account=window.wordAccount;
@@ -100,7 +100,7 @@ async function sync(full=false){
 }
 async function loadWords(){
  if(base)return;
- if(!fetching)fetching=fetch('./words.json?v=10').then(async r=>{
+ if(!fetching)fetching=fetch('./words.json?v=11').then(async r=>{
    if(!r.ok)throw Error('missing');const data=await r.json();
    if(!Array.isArray(data)||!data.length)throw Error('invalid');
    base=data;
