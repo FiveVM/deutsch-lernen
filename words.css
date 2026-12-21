@@ -254,3 +254,5 @@ body.word-view{background:#f6f8fa;color:#213945;--v-ink:#203845;--v-blue:#285f77
  .v-config{scroll-margin-bottom:95px}
  .v-range button,.v-config button, #vMode{scroll-margin-bottom:95px}
 }
+#wordsPage .v-tools{flex-wrap:wrap}
+#wordsPage .v-sound [data-speech-settings]{white-space:nowrap;font-size:12px}

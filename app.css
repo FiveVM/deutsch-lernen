@@ -68,3 +68,16 @@
 .feedback{overflow-wrap:anywhere}
 .actions>.btn,.topic-actions>.btn,.option{min-height:44px}
 @media(max-width:700px){.course-unit>summary{padding:12px}.unit-content{padding:8px}.unit-actions{justify-content:flex-start}.unit-count{gap:8px}.section-card{min-height:auto}.audio-box{flex-wrap:wrap}.audio-box .play-audio{width:100%}.spatial-svg,.clock-svg{width:min(100%,310px)}.quiz-layout{gap:9px}.qnav-grid{grid-template-columns:repeat(8,minmax(0,1fr))}.actions>.btn{flex:1}.unit-chevron{font-size:19px}}
+
+/* Shared German speech settings, independent from study-data storage. */
+#speechDialog{width:min(460px,calc(100vw - 28px));max-height:calc(100dvh - 32px);overflow:auto;padding:18px;border:1px solid #d4dfdf;border-radius:18px;background:#fff;color:#243341;box-sizing:border-box}
+#speechDialog::backdrop{background:#182d3b60}
+.speech-head,.speech-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.speech-head h2{font-size:19px;margin:0}
+#speechDialog label{display:block;font-size:13px;font-weight:650;margin:12px 0 6px}
+#speechDialog select{width:100%;color:inherit;background:#fff;border:1px solid #cbd8dd;border-radius:9px;padding:10px;font:inherit;min-height:42px}
+.speech-state{font-size:13px;line-height:1.5;margin:8px 0;color:#37685d;overflow-wrap:anywhere}
+.speech-actions{margin:14px 0 4px;justify-content:flex-start}
+.speech-help{border-top:1px solid #e1e6e6;padding-top:10px;font-size:13px;line-height:1.6}
+.speech-help summary{cursor:pointer;color:#35596c}
+.speech-link{font:inherit;font-size:12px;color:#345d72;text-decoration:underline;border:0;background:transparent;cursor:pointer;padding:6px 0;min-height:32px}

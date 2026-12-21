@@ -87,8 +87,8 @@ function decodeAnswer(row){
 }
 function counts(list){const done=list.filter(hasAnswer),graded=done.filter(q=>grade(q,state.answers[q.id])!==null),correct=graded.filter(q=>grade(q,state.answers[q.id])===true).length;return {done:done.length,correct,self:done.length-graded.length,graded:graded.length,total:list.length,rate:graded.length?Math.round(correct/graded.length*100)+'%':'—'};}
 function renderStats(){const c=counts(NEW);$('statAnswered').textContent=c.done;$('statCorrect').textContent=c.correct;$('statRate').textContent=c.rate;$('overall').textContent='新版进度 '+c.done+' / '+c.total;}
-let activeList=[],activeTitle='',draft=null,lastRenderedId=null,revealed=false,summaryMode=false,listenUtterance=null,listenPlaying=false,recordScope='all',wrongScope='all',recordSubset=null;
-function stopAudio(){if(listenUtterance&&window.speechSynthesis)speechSynthesis.cancel();listenUtterance=null;listenPlaying=false;}
+let activeList=[],activeTitle='',draft=null,lastRenderedId=null,revealed=false,summaryMode=false,unwatchAudio=null,recordScope='all',wrongScope='all',recordSubset=null;
+function stopAudio(){window.DLGermanSpeech?.stop('quiz');unwatchAudio?.();unwatchAudio=null;}
 function showPage(name){
  if(name!=='quiz'){resetQuestion();state.retrying={};}
  if(name!=='words'&&location.hash==='#words')history.replaceState(null,'',location.pathname+location.search);
@@ -191,14 +191,20 @@ function renderVisual(q,a,submitted,host,interactive=true){
  else renderSpatial(q,a,submitted,host,interactive);
 }
 function bindDiagramControls(root){root.querySelectorAll('.diagram [data-diagram-mode]').forEach(b=>b.onclick=()=>{const box=b.closest('.diagram');const d={prep:box.dataset.prep,title:box.dataset.title,subject:box.dataset.subject,relation:box.dataset.relation,mode:b.dataset.diagramMode};box.outerHTML=drawDiagram(d);bindDiagramControls(root);});}
-function getGermanVoice(){return window.speechSynthesis?.getVoices()?.find(v=>/^de(?:-|_|$)/i.test(v.lang));}
 function renderAudio(q,host,submitted){
+ stopAudio();
  const box=document.createElement('div');box.className='audio-box';
- box.innerHTML='<div><strong>Hören · 听力</strong><div class="tiny audio-status" role="status"></div></div><button type="button" class="btn primary play-audio">▶ 播放德语</button>';
- const btn=box.querySelector('button'),status=box.querySelector('.audio-status');
- const update=()=>{if(!box.isConnected)return;const voice=getGermanVoice();btn.disabled=!voice;status.textContent=voice?'可以重复播放；提交后显示原稿。':'未检测到德语语音，请安装德语语音或使用支持的浏览器；也可跳过此题。';btn.textContent=listenPlaying&&lastRenderedId===q.id?'■ 停止':'▶ 播放德语';};
- btn.onclick=()=>{if(listenPlaying){stopAudio();update();return;}const voice=getGermanVoice();if(!voice){update();return;}stopAudio();const ut=new SpeechSynthesisUtterance(q.audio.text);listenUtterance=ut;ut.voice=voice;ut.lang='de-DE';ut.rate=q.audio.rate||.85;ut.onend=()=>{if(listenUtterance===ut){listenUtterance=null;listenPlaying=false;update();}};ut.onerror=()=>{if(listenUtterance===ut){listenUtterance=null;listenPlaying=false;update();status.textContent='语音播放失败，可重试或跳过。';}};listenPlaying=true;try{speechSynthesis.speak(ut);update();}catch{stopAudio();update();status.textContent='语音播放失败，可重试或跳过。';}};
- host.appendChild(box);update();if(window.speechSynthesis)speechSynthesis.onvoiceschanged=update;
+ box.innerHTML='<div><strong>Hören · 听力</strong><div class="tiny audio-status" role="status"></div><button type="button" class="speech-link" data-speech-settings>发音设置</button></div><button type="button" class="btn primary play-audio">▶ 播放德语</button>';
+ const btn=box.querySelector('.play-audio'),status=box.querySelector('.audio-status'),speech=window.DLGermanSpeech;
+ const update=state=>{if(!box.isConnected)return;btn.textContent=speech?.isPlaying('quiz')?'■ 停止':'▶ 播放德语';status.textContent=state?.available?'可以重复播放；提交后显示原稿。':state?.message||'德语语音组件不可用，请刷新应用。';};
+ btn.onclick=()=>{if(speech?.isPlaying('quiz')){speech.stop('quiz');return;}
+  speech?.speak(q.audio.text,{owner:'quiz',onStatus:(kind,detail)=>{
+   if(!box.isConnected)return;
+   btn.textContent=kind==='loading'||kind==='playing'?'■ 停止':'▶ 播放德语';
+   status.textContent=kind==='error'?detail:kind==='loading'?'准备播放…':kind==='playing'?'正在播放德语…':'可以重复播放；提交后显示原稿。';
+  }});
+ };
+ host.appendChild(box);unwatchAudio?.();unwatchAudio=speech?.listen(update)||null;update(speech?.refresh());
 }
 function choiceButtons(q,a,submitted,host){
  const opts=q.legacy?q.opts.map((o,i)=>({id:i,text:o.text,explanation:o.why,correct:i===q.answer})):q.options;

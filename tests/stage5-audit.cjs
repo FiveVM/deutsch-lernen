@@ -39,4 +39,4 @@ const sw=read('sw.js'),checks=JSON.parse(sw.match(/const checks=(\{[\s\S]*?\});/
 for(const [url,sha] of Object.entries(checks)){
  assert.equal(crypto.createHash('sha256').update(fs.readFileSync(path.join(root,url.split('?')[0]))).digest('hex'),sha,url);
 }
-console.log('PASS: stage 5 source and release integrity, 10 unit groups, 123 points, 4 pending, 686 prompts, 1293 cards, 18 asset hashes');
+console.log('PASS: stage 5 source and release integrity, 10 unit groups, 123 points, 4 pending, 686 prompts, 1293 cards, '+Object.keys(checks).length+' asset hashes');

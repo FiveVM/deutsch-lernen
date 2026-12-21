@@ -1,5 +1,5 @@
-import * as E from './vocab-engine.js?v=8';
-import * as Store from './word-store.js?v=8';
+import * as E from './vocab-engine.js?v=9';
+import * as Store from './word-store.js?v=9';
 
 const $=id=>document.getElementById(id);
 const root=$('wordsPage'),view=$('vView'),dialog=$('vDialog'),account=window.wordAccount;
@@ -38,7 +38,7 @@ const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const defaults=()=>({units:[],categories:[],layers:['textbook'],starOnly:false,mode:'daily',direction:'de-zh',size:20,auto:false});
 let owner,settings,rows=[],idx=Store.buildIndex([]),base,byId=new Map(),all=[],ready=false,visible=!root.hidden;
 let screen='home',session=null,more=false,expanded=false,historyCount=40,busy=false,serial=0,timer,activeSync=null,syncText='',toastTimer,fetching;
-let speech=null,requested=false;
+let requested=false;
 const syncButton=$('vSync');
 document.querySelector('.topbar').append(syncButton);
 root.style.setProperty('--v-land',getComputedStyle(document.querySelector('header')).backgroundImage);
@@ -100,7 +100,7 @@ async function sync(full=false){
 }
 async function loadWords(){
  if(base)return;
- if(!fetching)fetching=fetch('./words.json?v=8').then(async r=>{
+ if(!fetching)fetching=fetch('./words.json?v=9').then(async r=>{
    if(!r.ok)throw Error('missing');const data=await r.json();
    if(!Array.isArray(data)||!data.length)throw Error('invalid');
    base=data;
@@ -143,19 +143,13 @@ async function saveRow(row){
  if(uid!=='guest'){status(navigator.onLine?'等待同步':'离线 · 已存本机');scheduleSync();}
  bus?.postMessage(uid);
 }
-function stop(){
- if(speech){speech=null;window.speechSynthesis?.cancel();}
-}
+function stop(){window.DLGermanSpeech?.stop('words');}
 function say(text,slow=false){
- stop();const synth=window.speechSynthesis;
- if(!synth||!window.SpeechSynthesisUtterance){announce('当前浏览器不支持朗读');return;}
- const voices=synth.getVoices().filter(v=>/^de([-_]|$)/i.test(v.lang));
- if(!voices.length&&synth.getVoices().length){announce('未找到德语语音，请在系统语音设置中安装德语。');return;}
- const u=new SpeechSynthesisUtterance(text.replace(/\(=\s*([^)]*)\)/g,', $1').replaceAll('/',', ').replace(/[()…]/g,' '));
- u.lang='de-DE';u.rate=slow?.68:.92;
- if(voices.length)u.voice=voices.find(v=>v.localService&&v.lang==='de-DE')||voices.find(v=>v.lang==='de-DE')||voices[0];
- u.onerror=()=>{if(speech===u){speech=null;announce('无法朗读，请检查设备德语语音和网络。');}};
- u.onend=()=>{if(speech===u)speech=null;};speech=u;synth.speak(u);
+ const speech=window.DLGermanSpeech;
+ if(!speech){announce('德语语音组件不可用，请刷新应用。');return;}
+ speech.speak(text.replace(/\(=\s*([^)]*)\)/g,', $1').replaceAll('/',', ').replace(/[()…]/g,' '),{
+  owner:'words',slow,onStatus:(kind,detail)=>{if(kind==='error')announce(detail);}
+ });
 }
 const filteredSource=()=>all.filter(c=>!idx.archived.has(c.id)&&(!settings.starOnly||idx.stars.has(c.id)));
 function filters(){return {units:settings.units.length?settings.units:null,categories:settings.categories.length?settings.categories:null,layers:settings.layers};}
@@ -188,7 +182,7 @@ function home(){
   <div class="v-hero-title"><h1>背单词</h1><span>大学德语 Ⅰ</span></div>
   <div class="v-numbers">${counts.map(([title,n])=>'<div><b>'+n+'</b><span>'+title+'</span></div>').join('')}</div>
  </div>
- <div class="v-tools">${btn('browse',ic('book')+'我的词库','v-tool')}${btn('history',ic('records')+'学习记录','v-tool')}${btn('add',ic('plus')+'添加词汇','v-tool')}</div>
+ <div class="v-tools">${btn('browse',ic('book')+'我的词库','v-tool')}${btn('history',ic('records')+'学习记录','v-tool')}${btn('add',ic('plus')+'添加词汇','v-tool')}${speechSettings('v-tool')}</div>
  ${remain?`<div class="v-continue"><div><strong>${h(modes[remain.mode])} · 上次学到第 ${remain.index+1} 张</strong><div class="v-sub">已自评 ${E.sessionSummary(remain).uniqueRated} / ${remain.initialIds.length} 个词</div></div>${btn('resume','继续学习 '+ic('next'),'v-primary')}</div>`:''}
  <div class="v-layout">
   <div class="v-panel v-range">
@@ -218,6 +212,7 @@ function remember(){write(settingsKey(),settings);render();}
 function setScreen(next){stop();screen=next;render();window.scrollTo(0,0);}
 function subNav(title,extra=''){return '<div class="v-subnav">'+btn('home',ic('back')+'背单词','v-link')+'<h2>'+h(title)+'</h2><div>'+extra+'</div></div>';}
 const starButton=c=>btn('star:'+c.id,ic('star',21),'v-star v-icon',picked(idx.stars.has(c.id),true)+' aria-label="'+(idx.stars.has(c.id)?'取消收藏':'收藏')+'"');
+const speechSettings=(cls='v-link')=>'<button type="button" class="'+cls+'" data-speech-settings>'+ic('sliders',16)+'发音设置</button>';
 const soundButton=(c,slow=false)=>btn((slow?'slow:':'say:')+c.id,slow?'慢速':ic('sound',21),slow?'v-link':'v-icon v-speaker','aria-label="'+(slow?'慢速朗读':'德语发音')+'"');
 const textRow=(label,value)=>value?'<div class="v-info"><span>'+h(label)+'</span><div>'+h(value)+'</div></div>':'';
 const caseLabel={Akk:'Akk. 第四格',Dat:'Dat. 第三格',Dir:'方向补足语',Sit:'情境补足语',Adj:'形容词补足语'};
@@ -240,7 +235,7 @@ function study(){
  const de=item.direction==='de-zh',sum=E.sessionSummary(session);
  if(!c){view.innerHTML=subNav('背单词')+'本词卡暂不可用。'+btn('skip','跳过','v-link');return;}
  const front=de?c.display:c.zh,back=de?c.zh:c.display;
- const controls=(de||revealed)?'<div class="v-sound">'+soundButton(c)+soundButton(c,true)+'</div>':'';
+ const controls=(de||revealed)?'<div class="v-sound">'+soundButton(c)+soundButton(c,true)+speechSettings()+'</div>':'';
  view.innerHTML=`<div class="v-study">
   ${subNav(modes[session.mode],btn('auto',ic('sound',17)+'自动朗读','v-link v-auto',picked(settings.auto,true)))}
   <div class="v-line v-meter"><span>${sum.uniqueRated} / ${sum.planned} 词</span><span>${item.attempt===2?'再记一次 · ':''}${dirs[item.direction]}</span></div>
@@ -301,7 +296,7 @@ function detail(id){
  const c=byId.get(id);if(!c)return;
  const past=E.cardHistory(idx.logs,id).reverse(),p=idx.progress[id];
  modal('词卡详情','<div class="v-line"><span class="v-sub">'+h(unitsText(c))+' · '+h(c.posZh)+(c.units.length?' · '+h(sources[c.sourceLayer]):'')+'</span>'+starButton(c)+'</div>'+
- '<div class="v-center"><strong lang="de">'+h(c.display)+'</strong>'+soundButton(c)+'<p>'+h(c.zh)+'</p></div>'+details(c)+
+ '<div class="v-center"><strong lang="de">'+h(c.display)+'</strong><div class="v-sound">'+soundButton(c)+soundButton(c,true)+speechSettings()+'</div><p>'+h(c.zh)+'</p></div>'+details(c)+
  (p?'<h3>下次复习 · '+(E.isDue(p)?'已到期':date(p.dueAt))+'</h3>':'')+
  '<details class="v-past"><summary>历次自评（'+past.length+'）</summary>'+past.map(x=>'<div class="v-line v-sub">'+date(x.at)+' · '+dirs[x.direction]+'<b>'+grades[x.rating]+'</b></div>').join('')+'</details>'+
  (id.startsWith('user-vocab-')?btn('archive:'+id,idx.archived.has(id)?'恢复此词':'停用此词，保留历史记录','v-link'):''));
@@ -432,7 +427,7 @@ root.addEventListener('click',async ev=>{
  }finally{busy=false;if(ready)refreshLocal(owner).catch(()=>{});}
 });
 document.addEventListener('keydown',ev=>{
- if(!visible||screen!=='study'||dialog.open||$('syncDialog').open||ev.repeat||ev.ctrlKey||ev.metaKey||ev.altKey)return;
+ if(!visible||screen!=='study'||dialog.open||$('syncDialog').open||$('speechDialog')?.open||ev.repeat||ev.ctrlKey||ev.metaKey||ev.altKey)return;
  const key=ev.key;
  if(ev.target?.tagName==='BUTTON'&&(key===' '||key==='Enter'))return;
  const action=key===' '&&!session.revealed?'reveal':session.revealed&&/^[1-4]$/.test(key)?'grade:'+E.RATINGS[Number(key)-1]:null;
@@ -445,5 +440,5 @@ window.addEventListener('focus',()=>{if(visible||rows.some(r=>r.pending))schedul
 window.addEventListener('pagehide',stop);
 setInterval(()=>{if(document.hidden)return;if(!visible){if(rows.some(r=>r.pending))scheduleSync(100);return;}if(screen==='home'&&!dialog.open&&document.activeElement===document.body)render();if(owner!=='guest')sync();},60000);
 window.vocab={navigate,account:init,sync};
-window.speechSynthesis?.getVoices();
+
 init(account.scope());
