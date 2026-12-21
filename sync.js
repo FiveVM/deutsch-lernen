@@ -84,6 +84,8 @@
     put(pendingPrefix(uid)+row.id,row);
   }
   function reconcile(list) {
+    const active=!el('quizPage').hidden&&!summaryMode?currentQ():null;
+    const wasSubmitted=active&&isSubmitted(active),oldAnswer=active?JSON.stringify(state.answers[active.id]):null;
     state.answerTimes ||= {};
     for(const row of list) {
       const i=chooseIndex(row);
@@ -93,6 +95,10 @@
         state.answers[row.question_id]=i; state.answerTimes[row.question_id]=stamp;
       }
     }
+    // An answer arriving from another device must not lock the on-screen question
+    // mid-attempt. Keep the current attempt available and update already-graded views.
+    if(active&&!wasSubmitted&&hasAnswer(active)){state.retrying||={};state.retrying[active.id]=true;}
+    else if(active&&wasSubmitted&&oldAnswer!==JSON.stringify(state.answers[active.id]))renderQuiz();
     save();
   }
   function updateHistoryView() {
@@ -411,9 +417,16 @@
   };
   window.addEventListener('online',schedule);
   window.addEventListener('offline',()=>{if(session)setStatus('离线 · 继续学习，联网后补传');});
-  window.addEventListener('focus',schedule);
+  window.addEventListener('focus',()=>{
+    reconcile(combined(history,pending(scope)));repaint();refreshUI();schedule();
+  });
   window.addEventListener('storage',event=>{
-    if(event.key!==SESSION)return;
+    if(event.key!==SESSION){
+      if(event.key?.startsWith(pendingPrefix(scope))||event.key===cacheKey(scope)){
+        history=combined(history,read(cacheKey(scope),[]));reconcile(combined(history,pending(scope)));repaint();refreshUI();
+      }
+      return;
+    }
     const next=read(SESSION,null);
     if((next?.uid||GUEST)!==scope){
       // A login/logout in another tab must never mix two accounts.

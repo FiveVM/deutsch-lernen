@@ -1,6 +1,6 @@
 // All durable changes are immutable events. A saved start contains the exact draw,
 // so a second device can resume a shuffled round without rerolling its cards.
-import * as engine from './vocab-engine.js';
+import * as engine from './vocab-engine.js?v=8';
 const DB='deutsch-vocabulary-v1';
 let ready;
 function openDb(){
@@ -51,8 +51,8 @@ export async function reconcile(owner,request,full=false){
    const page=await request(owner,q);
    if(!Array.isArray(page))throw Error('Invalid response');
    for(const r of page){received.set(r.event_id,r);maxTime=Math.max(maxTime,Date.parse(r.inserted_at)||0);}
-   if(page.length<500)return;
-   const next=page.at(-1).event_id;if(cursor===next)throw Error('Pagination');cursor=next;
+   if(page.length===0)return;
+   const next=page.at(-1).event_id;if(!next||cursor===next)throw Error('Pagination');cursor=next;
   }
  }
  await pull(since?{inserted_at:'gte.'+new Date(since-60000).toISOString()}:{});

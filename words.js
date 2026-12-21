@@ -1,5 +1,5 @@
-import * as E from './vocab-engine.js';
-import * as Store from './word-store.js';
+import * as E from './vocab-engine.js?v=8';
+import * as Store from './word-store.js?v=8';
 
 const $=id=>document.getElementById(id);
 const root=$('wordsPage'),view=$('vView'),dialog=$('vDialog'),account=window.wordAccount;
@@ -69,12 +69,13 @@ async function refreshLocal(uid){
  if(!isCurrent(uid)||revision!==serial)return;
  const changed=list.length!==rows.length||list.some(r=>!rowKeys.has(r.event_id))||rows.some(r=>r.pending);
  applyRows(list);rowKeys=new Set(list.map(x=>x.event_id));
- if(changed&&visible&&!busy&&ready){
+ if(visible&&!busy&&ready){
   if(screen==='study'){
    const restored=Store.replayRound(idx,idx.starts.find(r=>r.event_id===session.id));
    if(!restored){screen='home';session=null;render();}
-   else if(restored.index!==session.index||E.currentEntry(restored)?.cardId!==E.currentEntry(session)?.cardId){stop();session=restored;render();}
-  }else if(screen==='home'||screen==='history')render();
+   else if(E.currentEntry(restored)?.key!==E.currentEntry(session)?.key){stop();session=restored;render();}
+   else {const was=session.revealed;const different=JSON.stringify(restored.results)!==JSON.stringify(session.results);session=was?E.reveal(restored):restored;if(different)render();}
+  }else if(changed&&(screen==='home'||screen==='history'))render();
  }
 }
 let rowKeys=new Set();
@@ -99,7 +100,7 @@ async function sync(full=false){
 }
 async function loadWords(){
  if(base)return;
- if(!fetching)fetching=fetch('./words.json?v=7').then(async r=>{
+ if(!fetching)fetching=fetch('./words.json?v=8').then(async r=>{
    if(!r.ok)throw Error('missing');const data=await r.json();
    if(!Array.isArray(data)||!data.length)throw Error('invalid');
    base=data;
@@ -136,7 +137,9 @@ async function saveRow(row){
  if(!isCurrent(uid))throw Error('account changed');
  await Store.saveLocal(uid,row);
  if(!isCurrent(uid)||turn!==serial)throw Error('scope');
- applyRows([...rows.filter(r=>r.event_id!==row.event_id),{...row,pending:true}]);rowKeys.add(row.event_id);
+ const latest=await Store.readRows(uid);
+ if(!isCurrent(uid)||turn!==serial)throw Error('scope');
+ applyRows(latest);rowKeys=new Set(latest.map(x=>x.event_id));
  if(uid!=='guest'){status(navigator.onLine?'等待同步':'离线 · 已存本机');scheduleSync();}
  bus?.postMessage(uid);
 }
@@ -226,7 +229,7 @@ function details(c){
  const notes=[...plus,...prep,...refl,...(g.otherComplements||[]).map(v=>caseLabel[v]||v)];
  const plural=c.plural?.length?c.plural.join(' / '):({usually_singular:'通常用单数',plural_only_in_textbook:'本课只列复数',adjectival_declension:'按形容词变格'})[c.pluralStatus];
  const lines=textRow('词性',c.gender?.length?c.gender.map(x=>({m:'阳性',n:'中性',f:'阴性'})[x]).join(' / ')+'名词':'')+textRow('冠词',c.article)+textRow('复数',plural)+textRow('可分前缀',c.separablePrefix)+
- (v?textRow('现在时 · 第三人称单数',v.praesens3)+textRow('过去时 · 第三人称单数',v.praeteritum3)+textRow('完成时',[v.perfektAux,v.partizip2].filter(Boolean).join(' + ')):'')+
+ (v?textRow('虚拟式 II · 第三人称单数',v.konjunktivII3)+textRow('现在时 · 第三人称单数'+(v.konjunktivII3?'（'+v.conjugationBasis+'）':''),v.praesens3)+textRow('过去时 · 第三人称单数',v.praeteritum3)+textRow('完成时',[v.perfektAux,v.partizip2].filter(Boolean).join(' + ')):'')+
  textRow('支配格',g.prepositionCases?.map(v=>caseLabel[v]||v).join(' / '))+textRow('搭配',notes.join(' · '))+textRow('用法',c.grammarNotes);
  return !lines&&!c.example?.de?'':'<div class="v-details">'+lines+(c.example?.de?'<div class="v-example"><div lang="de">'+h(c.example.de)+'</div><details><summary>查看例句翻译</summary>'+h(c.example.zh)+'</details></div>':'')+'</div>';
 }
@@ -426,7 +429,7 @@ root.addEventListener('click',async ev=>{
  catch(err){
   if(err.name==='ConstraintError'){await refreshLocal(owner);session=pending();setScreen(session?'study':'home');announce('其他页面已记录本次自评，已刷新进度。');}
   else announce('本次操作没有完成，请检查本机存储或刷新重试。');
- }finally{busy=false;}
+ }finally{busy=false;if(ready)refreshLocal(owner).catch(()=>{});}
 });
 document.addEventListener('keydown',ev=>{
  if(!visible||screen!=='study'||dialog.open||$('syncDialog').open||ev.repeat||ev.ctrlKey||ev.metaKey||ev.altKey)return;
@@ -436,7 +439,7 @@ document.addEventListener('keydown',ev=>{
  if(action){ev.preventDefault();view.querySelector('[data-do="'+action+'"]')?.click();}
 });
 bus?.addEventListener('message',ev=>{if(ev.data===owner)refreshLocal(owner).catch(()=>{});});
-window.addEventListener('online',()=>scheduleSync(50));
+window.addEventListener('online',()=>{if(owner!=='guest')sync(true);});
 window.addEventListener('offline',()=>{if(owner!=='guest')status('离线 · 已存本机');});
 window.addEventListener('focus',()=>{if(visible||rows.some(r=>r.pending))scheduleSync(75);});
 window.addEventListener('pagehide',stop);
