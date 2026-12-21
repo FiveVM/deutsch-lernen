@@ -1,11 +1,14 @@
-import * as E from './vocab-engine.js?v=12';
-import * as Store from './word-store.js?v=12';
-import {studyFaces,nounLabel,presentTable} from './word-grammar.js?v=12';
+import * as E from './vocab-engine.js?v=13';
+import * as Store from './word-store.js?v=13';
+import {studyFaces,nounLabel,presentTable} from './word-grammar.js?v=13';
+import {compoundAnnotations} from './compound-data.js?v=13';
 
 const $=id=>document.getElementById(id);
 const root=$('wordsPage'),view=$('vView'),dialog=$('vDialog'),account=window.wordAccount;
 const escapeHtml=x=>String(x??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
 const h=escapeHtml;
+// Keep compact plural endings such as –en or ¨–er together on narrow screens.
+const germanLabel=value=>h(value).replace(/(?:¨)?–[a-zäöüß]*/giu,x=>'<span class="v-plural-token">'+x+'</span>');
 const types={noun:'名词',noun_m:'阳性名词',noun_f:'阴性名词',noun_n:'中性名词',verb:'动词',verb_phrase:'动词短语',noun_phrase:'名词短语',sentence:'句式',preposition:'介词',adjective:'形容词',adverb:'副词',fixed_phrase:'固定短语',separable_verb:'可分动词',modal_verb:'情态动词',noun_plural:'复数名词',pronoun:'代词',determiner:'冠词和限定词',numeral:'数词',particle:'小品词',interjection:'感叹词',conjunction:'连词',proper_name:'专名'};
 const grades={again:'不认识',hard:'模糊',good:'认识',easy:'熟练'};
 const familiar={new:'未学',unfamiliar:'待巩固',learning:'学习中',familiar:'熟悉',mastered:'已掌握'};
@@ -101,7 +104,7 @@ async function sync(full=false){
 }
 async function loadWords(){
  if(base)return;
- if(!fetching)fetching=fetch('./words.json?v=12').then(async r=>{
+ if(!fetching)fetching=fetch('./words.json?v=13').then(async r=>{
    if(!r.ok)throw Error('missing');const data=await r.json();
    if(!Array.isArray(data)||!data.length)throw Error('invalid');
    base=data;
@@ -233,6 +236,20 @@ function presentNotes(c){
  // Do not display past/perfect-tense notes in the current present-tense lesson.
  return note.replace(/完成时助动词按用法：[^。]*。/g,'').replace(/情态动词第二分词为单独使用时形式；[^。]*。/g,'').replace(/常用变位：[^。]*。/g,'').trim();
 }
+function compoundMarkup(c){
+ const a=compoundAnnotations[c.id];
+ if(!a)return '';
+ const title=a.kind==='particle'?'可分动词构词':c.pos==='noun'||c.pos==='noun_phrase'?'复合词拆解':'构词拆解';
+ const labels=a.parts.map(p=>p.connector?(p.surface==='-'?'-':'-'+p.surface+'-'):p.surface);
+ const parts=a.parts.map(p=>{
+  if(p.connector)return '<li class="v-comp-link"><span lang="de">'+h(p.surface==='-'?'-':'-'+p.surface+'-')+'</span><span>'+ (p.surface==='-'?'连字符':'连接成分（Fugenelement）')+'</span></li>';
+  const w=p.word,n=w.pos==='noun'?nounLabel(w,null,true):{text:w.display,notes:[]};
+  const form=(w.lemma||w.display).replace(/-$/,'');
+  const altered=p.surface.toLowerCase()!==form.toLowerCase();
+  return '<li class="v-comp-part"><div class="v-comp-lex"><strong lang="de">'+germanLabel(n.text)+'</strong><small>'+h(w.posZh)+'</small>'+n.notes.map(x=>'<small>'+h(x)+'</small>').join('')+(altered?'<small>词中形式：<span lang="de">'+h(p.surface)+'</span></small>':'')+'</div><span>'+h(w.zh)+'</span></li>';
+ }).join('');
+ return '<section class="v-compound" aria-label="'+h(title)+'"><div class="v-comp-title">'+h(title)+'</div><p class="v-comp-split" lang="de">'+labels.map(x=>'<span>'+h(x)+'</span>').join('<span class="v-comp-plus" aria-hidden="true">+</span>')+'</p><ul class="v-comp-list">'+parts+'</ul>'+(a.genderNote?'<p class="v-comp-note">'+h(a.genderNote)+'</p>':'')+(a.note?'<p class="v-comp-note">'+h(a.note)+'</p>':'')+(a.kind==='particle'?'<p class="v-comp-note">小品词与动词分开记忆；整体含义以本词释义为准。</p>':'')+'</section>';
+}
 function details(c){
  const g=c.government||{};
  const plus=(g.nominalComplements||[]).map(x=>(caseLabel[x.case]||x.case)+(x.optional?'（可选）':''));
@@ -240,7 +257,7 @@ function details(c){
  const refl=(g.reflexiveComplements||[]).map(x=>x.pronoun+' '+(caseLabel[x.case]||x.case));
  const notes=[...plus,...prep,...refl,...(g.otherComplements||[]).map(v=>caseLabel[v]||v)];
  // Noun article and plural are now in the revealed heading; no duplicate rows.
- const lines=presentMarkup(c)+textRow('支配格',g.prepositionCases?.map(v=>caseLabel[v]||v).join(' / '))+textRow('搭配',notes.join(' · '))+textRow('用法',presentNotes(c));
+ const lines=compoundMarkup(c)+presentMarkup(c)+textRow('支配格',g.prepositionCases?.map(v=>caseLabel[v]||v).join(' / '))+textRow('搭配',notes.join(' · '))+textRow('用法',presentNotes(c));
  return !lines&&!c.example?.de?'':'<div class="v-details">'+lines+(c.example?.de?'<div class="v-example"><div lang="de">'+h(c.example.de)+'</div>'+btn('example:'+c.id,ic('sound',16)+'朗读例句','v-link','aria-label="朗读德语例句"')+'<details><summary>查看例句翻译</summary>'+h(c.example.zh)+'</details></div>':'')+'</div>';
 }
 const nounNotes=notes=>notes.length?'<div class="v-noun-notes">'+notes.map(n=>'<span>'+h(n)+'</span>').join(' · ')+'</div>':'';
@@ -259,10 +276,10 @@ function study(){
   <div class="v-panel v-face">
    <div class="v-line"><span class="v-sub">${h(unitsText(c))} · ${h(c.posZh)}</span>${starButton(c)}</div>
    <div class="v-prompt ${revealed?'v-open':''}">
-    <div class="v-word ${front.length>22?'v-long':''}" lang="${de?'de':'zh-CN'}">${h(front)}</div>
+    <div class="v-word ${front.length>22?'v-long':''}" lang="${de?'de':'zh-CN'}">${de&&revealed&&c.pos==='noun'?germanLabel(front):h(front)}</div>
     ${de&&revealed?nounNotes(notes):''}
     ${de?controls:''}
-    ${revealed?`<div class="v-meaning ${!de?'v-de':''}" lang="${de?'zh-CN':'de'}">${h(back)}</div>${!de?nounNotes(notes)+controls:''}`:''}
+    ${revealed?`<div class="v-meaning ${!de?'v-de':''}" lang="${de?'zh-CN':'de'}">${!de&&c.pos==='noun'?germanLabel(back):h(back)}</div>${!de?nounNotes(notes)+controls:''}`:''}
    </div>
    ${revealed?details(c):btn('reveal',ic('eye',21)+(de?'查看释义':'查看德语'),'v-reveal')}
   </div>
@@ -316,7 +333,7 @@ function detail(id){
  const speech=window.DLGermanSpeech,custom=id.startsWith('user-vocab-')&&!speech?.hasAudio(c.display);
  const localAudio=custom?'<div class="v-audio-local"><strong>本机音频</strong><p class="v-sub">'+(speech?.localHas(owner,id,c.display)?'已添加音频。':'尚未收录该词的内置音频。')+' 可添加不超过 3 MB 的 MP3、M4A 或 WAV。仅存本机，不同步。</p><input id="vLocalAudio" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg" aria-label="添加本机词汇音频">'+(speech?.localHas(owner,id,c.display)?'<button id="vRemoveAudio" type="button" class="v-link">删除本机音频</button>':'')+'</div>':'';
  modal('词卡详情','<div class="v-line"><span class="v-sub">'+h(unitsText(c))+' · '+h(c.posZh)+(c.units.length?' · '+h(sources[c.sourceLayer]):'')+'</span>'+starButton(c)+'</div>'+
- '<div class="v-center"><strong lang="de">'+h(display.text)+'</strong>'+nounNotes(display.notes)+'<div class="v-sound">'+soundButton(c)+soundButton(c,true)+speechSettings()+'</div><p>'+h(c.zh)+'</p></div>'+localAudio+details(c)+
+ '<div class="v-center"><strong lang="de">'+germanLabel(display.text)+'</strong>'+nounNotes(display.notes)+'<div class="v-sound">'+soundButton(c)+soundButton(c,true)+speechSettings()+'</div><p>'+h(c.zh)+'</p></div>'+localAudio+details(c)+
  (p?'<h3>下次复习 · '+(E.isDue(p)?'已到期':date(p.dueAt))+'</h3>':'')+
  '<details class="v-past"><summary>历次自评（'+past.length+'）</summary>'+past.map(x=>'<div class="v-line v-sub">'+date(x.at)+' · '+dirs[x.direction]+'<b>'+grades[x.rating]+'</b></div>').join('')+'</details>'+
  (id.startsWith('user-vocab-')?btn('archive:'+id,idx.archived.has(id)?'恢复此词':'停用此词，保留历史记录','v-link'):''));

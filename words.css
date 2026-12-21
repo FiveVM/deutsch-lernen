@@ -272,3 +272,20 @@ body.word-view{background:#f6f8fa;color:#213945;--v-ink:#203845;--v-blue:#285f77
 .v-conj-mark{color:#8b541c;background:#faecd8;border-radius:3px;padding:0 1px;font-weight:750}
 .v-conj-note{color:#795222;font-size:12px;line-height:1.55;margin:8px 0 0}
 @media(max-width:380px){.v-conjugation{padding:10px 9px}.v-conj-table{font-size:14px}.v-conj-table th{width:43%}}
+
+/* Compound annotations: revealed cards only. Compact, mobile-friendly list. */
+.v-compound{min-width:0;border:1px solid #dce6eb;border-radius:12px;padding:12px 15px;background:#f7fafb;text-align:left}
+.v-comp-title{font-size:14px;font-weight:680;color:#35586a}
+.v-comp-split{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 7px;margin:8px 0 10px;font-size:15px;color:#28485b;font-weight:650;line-height:1.45;overflow-wrap:anywhere}
+.v-comp-plus{font-weight:450;color:#738895}
+.v-comp-list{list-style:none;padding:0;margin:0;border-top:1px solid #e3ebee}
+.v-comp-part,.v-comp-link{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start;gap:4px 12px;padding:8px 0;border-bottom:1px solid #e3ebee;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.v-comp-lex{display:flex;flex-direction:column;gap:1px;min-width:0}
+.v-comp-lex strong{font-size:15px;font-weight:620;color:#28485b}
+.v-comp-lex small{font-size:11.5px;color:#5d7481;font-weight:450}
+.v-comp-link{font-size:12px;color:#8b541c}
+.v-comp-link span:first-child{font-weight:680}
+.v-comp-note{font-size:12px;color:#526b78;line-height:1.55;margin:8px 0 0;overflow-wrap:anywhere}
+@media(max-width:380px){.v-compound{padding:10px}.v-comp-part,.v-comp-link{gap:4px 8px}.v-comp-lex strong{font-size:14px}}
+
+.v-plural-token{white-space:nowrap}
