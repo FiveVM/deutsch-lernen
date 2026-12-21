@@ -156,7 +156,7 @@
     if(!Array.isArray(history))history=[];
     historyComplete=false; lastSync=null;
     reconcile(combined(history,pending(scope)));
-    renderHome();showPage('home');refreshUI();
+    renderHome();showPage(location.hash==='#words'?'words':'home');refreshUI();
   }
   function seedLegacy(uid){
     // Old versions only stored the latest choice. Use import time, not fabricated historical time.
@@ -313,6 +313,19 @@
       return false;
     }
   }
+  // Vocabulary uses this account's refresh lock. Never expose tokens to the learning module.
+  window.wordAccount={
+    scope:()=>scope,
+    async request(uid,query,rows){
+      if(!session||uid!==scope||needsLogin)throw new HttpError(401,'session_changed');
+      const base='/rest/v1/de_vocab_events?';
+      if(rows)return authRequest(uid,base+'on_conflict=user_id,event_id',{
+        method:'POST',prefer:'resolution=ignore-duplicates,return=minimal',
+        body:rows.map(({event_id,kind,occurred_at,payload})=>({event_id,kind,occurred_at,payload,user_id:uid}))
+      });
+      return authRequest(uid,base+new URLSearchParams({...query,user_id:'eq.'+uid}));
+    }
+  };
   window.deutschSync={
     onQuestion(q){
       if(lastQuestion!==q.id){lastQuestion=q.id;questionStart=Date.now();}
@@ -332,7 +345,7 @@
 
   el('syncOpen').onclick=()=>el('syncDialog').showModal();
   el('syncClose').onclick=()=>el('syncDialog').close();
-  el('syncNow').onclick=doSync;
+  el('syncNow').onclick=()=>{window.vocab?.sync(true);return doSync()};
   el('syncLoginForm').onsubmit=async event=>{
     event.preventDefault();
     if(authBusy||busy)return;
@@ -360,6 +373,7 @@
         for(const row of guestRows)localStorage.removeItem(pendingPrefix(GUEST)+row.id);
       }
       loadScope(uid);
+      window.vocab?.account(uid,migrate);
       el('loginPassword').value='';
       el('loginStatus').textContent='登录成功，正在同步';
       el('syncDialog').close();
@@ -379,7 +393,7 @@
     const previous=session;
     try{localStorage.removeItem(SESSION);}catch{setStatus('无法移除登录状态，请检查浏览器存储。','warn');return;}
     session=null;needsLogin=false;clearTimeout(timer);
-    loadScope(GUEST);setStatus('已退出 · 此账户的待同步记录仍保留在本机');
+    loadScope(GUEST);window.vocab?.account(GUEST,false);setStatus('已退出 · 此账户的待同步记录仍保留在本机');
     el('syncEmail').textContent='';el('loginEmail').value='';el('loginPassword').value='';
     el('loginStatus').textContent='';el('syncDialog').close();
     try{await request('/auth/v1/logout?scope=local',{method:'POST',token:previous.access});}catch{}

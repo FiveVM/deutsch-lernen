@@ -91,8 +91,11 @@ let activeList=[],activeTitle='',draft=null,lastRenderedId=null,revealed=false,s
 function stopAudio(){if(listenUtterance&&window.speechSynthesis)speechSynthesis.cancel();listenUtterance=null;listenPlaying=false;}
 function showPage(name){
  if(name!=='quiz'){resetQuestion();state.retrying={};}
- ['home','section','quiz','wrong','records'].forEach(x=>$(x+'Page').hidden=x!==name);
+ if(name!=='words'&&location.hash==='#words')history.replaceState(null,'',location.pathname+location.search);
+ document.body.classList.toggle('word-view',name==='words');
+ ['home','section','quiz','wrong','records','words'].forEach(x=>$(x+'Page').hidden=x!==name);
  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.page===name));
+ window.vocab?.navigate(name==='words');
  window.scrollTo({top:0,behavior:'auto'});
 }
 function sectionLabel(s){return (s.legacy?'旧版 · ':s.code+' · ')+s.name;}
@@ -289,7 +292,7 @@ $('backHome').onclick=()=>{renderHome();showPage('home');};
 $('backSection').onclick=()=>{const q=currentQ();openSection(q?.sectionId||state.currentSection);};
 $('startSection').onclick=()=>{const s=getSection(state.currentSection);if(s)startQuiz(secQuestions(s.id),sectionLabel(s));};
 $('openSectionRecord').onclick=()=>renderRecords(secQuestions(state.currentSection).map(q=>q.id));
-document.querySelectorAll('.tab[data-page]').forEach(b=>b.onclick=()=>{const name=b.dataset.page;if(name==='home'){renderHome();showPage('home');}else if(name==='wrong'){renderWrong();showPage('wrong');}else{recordScope='all';recordSubset=null;renderRecords();}});
+document.querySelectorAll('.tab[data-page]').forEach(b=>b.onclick=()=>{const name=b.dataset.page;if(name==='words'){if(location.hash!=='#words')history.pushState(null,'','#words');showPage('words');}else if(name==='home'){renderHome();showPage('home');}else if(name==='wrong'){renderWrong();showPage('wrong');}else{recordScope='all';recordSubset=null;renderRecords();}});
 function makeBackup(){return {format:'deutsch-lernen:course:2',savedAt:new Date().toISOString(),items:QUESTIONS.filter(hasAnswer).map(q=>({id:q.id,stem:q.stem,choice:state.answers[q.id],answer:answerLabel(q,state.answers[q.id]),correct:grade(q,state.answers[q.id])}))};}
 function mergeBackup(data){
  if(!['deutsch-lernen:course:2','deutsch-lernen:lektion8:1'].includes(data?.format)||!Array.isArray(data.items)||data.items.length>QUESTIONS.length)throw Error('请选择本网站导出的有效进度文件。');
@@ -299,4 +302,5 @@ function mergeBackup(data){
 $('exportAnswers').onclick=()=>{const data=makeBackup();if(!data.items.length){$('transferStatus').textContent='还没有已提交的答案。';return;}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='Deutsch-Lernen-progress-'+data.savedAt.slice(0,10)+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);$('transferStatus').textContent='已请求下载 '+data.items.length+' 道题的进度。';};
 $('importAnswers').onclick=()=>$('answerFile').click();
 $('answerFile').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;try{if(file.size>4*1024*1024)throw Error('进度文件过大。');const r=mergeBackup(JSON.parse(await file.text()));renderStats();renderRecords();$('transferStatus').textContent='已补入 '+r.added+' 题，保留 '+r.kept+' 题。';}catch(err){$('transferStatus').textContent=err.message||'无法读取进度。';}};
-renderHome();showPage('home');
+renderHome();showPage(location.hash==='#words'?'words':'home');
+window.addEventListener('hashchange',()=>{if(location.hash==='#words')showPage('words');else if(!$('wordsPage').hidden){renderHome();showPage('home');}});

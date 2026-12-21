@@ -1,7 +1,7 @@
 const prefix = 'deutsch-lernen:lektion8:';
-const version = prefix + 'v6-stage4';
+const version = prefix + 'v7-words';
 const page = new URL('./index.html', self.registration.scope).href;
-const assets = ['index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'favicon-48.png', 'sync.js', 'course.js', 'legacy.js', 'legacy-diagram.js', 'app.js', 'app.css']
+const assets = ['index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'favicon-48.png', 'sync.js', 'course.js', 'legacy.js', 'legacy-diagram.js', 'app.js', 'app.css', 'words.json', 'words.css', 'words.js', 'vocab-engine.js', 'word-store.js']
   .map(path => new URL(path, self.registration.scope).href);
 
 self.addEventListener('install', event => {
