@@ -70,6 +70,8 @@ def main():
  print(json.dumps({**counts,"unique_texts":len(items)},ensure_ascii=False),flush=True)
  if args.list:return
  if not args.voice:p.error("--voice is required")
+ from imageio_ffmpeg import get_ffmpeg_exe
+ ffmpeg=get_ffmpeg_exe()
  voice=load_model(args.voice)
  output=ROOT/"audio";output.mkdir(exist_ok=True)
  results={}
@@ -83,7 +85,7 @@ def main():
     with wave.open(str(wav),"wb") as f:
      voice.synthesize_wav(spoken,f)
     seconds=wav_check(wav)
-    subprocess.run(["ffmpeg","-nostdin","-y","-hide_banner","-loglevel","error","-i",str(wav),"-map_metadata","-1","-ac","1","-ar","22050","-codec:a","libmp3lame","-b:a","48k",str(mp3)],check=True)
+    subprocess.run([ffmpeg,"-nostdin","-y","-hide_banner","-loglevel","error","-i",str(wav),"-map_metadata","-1","-ac","1","-ar","22050","-codec:a","libmp3lame","-b:a","48k",str(mp3)],check=True)
     data=mp3.read_bytes()
     assert len(data)>500
     digest=sha(data)
@@ -98,7 +100,7 @@ def main():
  # Verify representative actual MP3 files are decodable; all encodes checked exit status.
  for key in PREVIEWS+["der Mann","Ich heiße Jan. Ich bin zwanzig Jahre alt und studiere in Bonn."]:
   if key in results:
-   subprocess.run(["ffmpeg","-v","error","-i",str(output/(results[key][0]+".mp3")),"-f","null","-"],check=True)
+   subprocess.run([ffmpeg,"-v","error","-i",str(output/(results[key][0]+".mp3")),"-f","null","-"],check=True)
  # Do not allow stale unreferenced files from a previous run.
  for f in output.glob("*.mp3"):
   if f.stem not in files:f.unlink()
