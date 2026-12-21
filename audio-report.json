@@ -1,0 +1,50 @@
+{
+  "cards": 1293,
+  "example_cards": 60,
+  "listening_questions": 17,
+  "previews": {
+    "die": [
+      "0607813031ce3433a5c5968aa4d517652daf7fe1d0be363ec30bdc963cde01b7",
+      3047,
+      0.406
+    ],
+    "der": [
+      "3462e722ef1aef696ac0a55be55eb2a5fe4363a02c0fdafd038c3224e781cba8",
+      3204,
+      0.441
+    ],
+    "das": [
+      "68155aeb4d17ca943c6341981b2b7e6d2fc1eae23f5644776c93d811e98e925e",
+      3047,
+      0.395
+    ],
+    "die Katze": [
+      "dea7e093780ac46fd5fb5dee97d59fbfd00791e3773aa0cae6129b0f8b24b5ea",
+      5868,
+      0.871
+    ],
+    "Guten Tag! Ich lerne Deutsch.": [
+      "58d5c1327943615c50a28189b5a353f1b7340fde5b2b9a7907617141f3b3f78a",
+      9943,
+      1.556
+    ],
+    "Ich möchte einen Kaffee, bitte.": [
+      "8fa39a784158423569843c2daa914896f96d4fc8046250785ed0f24e3b8890c2",
+      9160,
+      1.428
+    ],
+    "Wir gehen in die Bibliothek.": [
+      "3eabaf48148662dc5ec1a7737b4b8b09f6fadd2da80235ec6ab000f898b254cb",
+      10884,
+      1.707
+    ]
+  },
+  "unique_texts": 1364,
+  "unique_mp3": 1364,
+  "total_bytes": 7752870,
+  "voice": "de_DE-thorsten-high",
+  "model_sha256": "9df1c43c61149ef9b39e618e2b861fbe41e1fcea9390b2dac62e8761573ea4f1",
+  "index_sha256": "90e7769932e90806d7d813cf38002d512f069a071e7b028a2aea6236dbbdd089",
+  "source_words_sha256": "6e7736261a51b596a8c3bfb82c29ec7d2a153d32efc2af663e71a66ec2a7c692",
+  "source_course_sha256": "48c2815ca36ec4a63dd216a6ca4c972a9496ef289b19b7967c10e635c5f69179"
+}
