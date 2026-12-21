@@ -256,3 +256,5 @@ body.word-view{background:#f6f8fa;color:#213945;--v-ink:#203845;--v-blue:#285f77
 }
 #wordsPage .v-tools{flex-wrap:wrap}
 #wordsPage .v-sound [data-speech-settings]{white-space:nowrap;font-size:12px}
+#wordsPage .v-audio-local{margin:12px 0;padding:12px;border:1px solid var(--v-line);border-radius:12px}
+#wordsPage .v-audio-local input{display:block;width:100%;font:inherit;max-width:100%;margin:8px 0}

@@ -1,5 +1,5 @@
-import * as E from './vocab-engine.js?v=9';
-import * as Store from './word-store.js?v=9';
+import * as E from './vocab-engine.js?v=10';
+import * as Store from './word-store.js?v=10';
 
 const $=id=>document.getElementById(id);
 const root=$('wordsPage'),view=$('vView'),dialog=$('vDialog'),account=window.wordAccount;
@@ -100,7 +100,7 @@ async function sync(full=false){
 }
 async function loadWords(){
  if(base)return;
- if(!fetching)fetching=fetch('./words.json?v=9').then(async r=>{
+ if(!fetching)fetching=fetch('./words.json?v=10').then(async r=>{
    if(!r.ok)throw Error('missing');const data=await r.json();
    if(!Array.isArray(data)||!data.length)throw Error('invalid');
    base=data;
@@ -113,6 +113,8 @@ async function init(uid,migrate=false){
  settings={...defaults(),...read(settingsKey(),{})};
  status(uid==='guest'?'登录并同步':'准备同步');
  try{
+  await window.DLGermanSpeech?.loadLocalClips(uid);
+  if(turn!==serial||!isCurrent(uid))return;
   if(migrate)await Store.takeGuest(uid);
   const list=await Store.readRows(uid);
   if(turn!==serial||!isCurrent(uid))return;
@@ -144,11 +146,13 @@ async function saveRow(row){
  bus?.postMessage(uid);
 }
 function stop(){window.DLGermanSpeech?.stop('words');}
-function say(text,slow=false){
+function say(c,slow=false,example=false){
  const speech=window.DLGermanSpeech;
- if(!speech){announce('德语语音组件不可用，请刷新应用。');return;}
- speech.speak(text.replace(/\(=\s*([^)]*)\)/g,', $1').replaceAll('/',', ').replace(/[()…]/g,' '),{
-  owner:'words',slow,onStatus:(kind,detail)=>{if(kind==='error')announce(detail);}
+ if(!speech||!c){announce('德语音频组件不可用，请刷新应用。');return;}
+ const text=example?c.example?.de:c.display;
+ if(!text){announce('这张词卡没有例句。');return;}
+ speech.speak(text,{owner:'words',slow,scope:owner,cardId:example?'':c.id,custom:!example&&c.id.startsWith('user-vocab-'),
+  onStatus:(kind,detail)=>{if(kind==='error')announce(detail);}
  });
 }
 const filteredSource=()=>all.filter(c=>!idx.archived.has(c.id)&&(!settings.starOnly||idx.stars.has(c.id)));
@@ -226,7 +230,7 @@ function details(c){
  const lines=textRow('词性',c.gender?.length?c.gender.map(x=>({m:'阳性',n:'中性',f:'阴性'})[x]).join(' / ')+'名词':'')+textRow('冠词',c.article)+textRow('复数',plural)+textRow('可分前缀',c.separablePrefix)+
  (v?textRow('虚拟式 II · 第三人称单数',v.konjunktivII3)+textRow('现在时 · 第三人称单数'+(v.konjunktivII3?'（'+v.conjugationBasis+'）':''),v.praesens3)+textRow('过去时 · 第三人称单数',v.praeteritum3)+textRow('完成时',[v.perfektAux,v.partizip2].filter(Boolean).join(' + ')):'')+
  textRow('支配格',g.prepositionCases?.map(v=>caseLabel[v]||v).join(' / '))+textRow('搭配',notes.join(' · '))+textRow('用法',c.grammarNotes);
- return !lines&&!c.example?.de?'':'<div class="v-details">'+lines+(c.example?.de?'<div class="v-example"><div lang="de">'+h(c.example.de)+'</div><details><summary>查看例句翻译</summary>'+h(c.example.zh)+'</details></div>':'')+'</div>';
+ return !lines&&!c.example?.de?'':'<div class="v-details">'+lines+(c.example?.de?'<div class="v-example"><div lang="de">'+h(c.example.de)+'</div>'+btn('example:'+c.id,ic('sound',16)+'朗读例句','v-link','aria-label="朗读德语例句"')+'<details><summary>查看例句翻译</summary>'+h(c.example.zh)+'</details></div>':'')+'</div>';
 }
 function study(){
  const item=E.currentEntry(session);
@@ -295,12 +299,27 @@ function modal(title,body){
 function detail(id){
  const c=byId.get(id);if(!c)return;
  const past=E.cardHistory(idx.logs,id).reverse(),p=idx.progress[id];
+ const speech=window.DLGermanSpeech,custom=id.startsWith('user-vocab-')&&!speech?.hasAudio(c.display);
+ const localAudio=custom?'<div class="v-audio-local"><strong>本机音频</strong><p class="v-sub">'+(speech?.localHas(owner,id,c.display)?'已添加音频。':'尚未收录该词的内置音频。')+' 可添加不超过 3 MB 的 MP3、M4A 或 WAV。仅存本机，不同步。</p><input id="vLocalAudio" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg" aria-label="添加本机词汇音频">'+(speech?.localHas(owner,id,c.display)?'<button id="vRemoveAudio" type="button" class="v-link">删除本机音频</button>':'')+'</div>':'';
  modal('词卡详情','<div class="v-line"><span class="v-sub">'+h(unitsText(c))+' · '+h(c.posZh)+(c.units.length?' · '+h(sources[c.sourceLayer]):'')+'</span>'+starButton(c)+'</div>'+
- '<div class="v-center"><strong lang="de">'+h(c.display)+'</strong><div class="v-sound">'+soundButton(c)+soundButton(c,true)+speechSettings()+'</div><p>'+h(c.zh)+'</p></div>'+details(c)+
+ '<div class="v-center"><strong lang="de">'+h(c.display)+'</strong><div class="v-sound">'+soundButton(c)+soundButton(c,true)+speechSettings()+'</div><p>'+h(c.zh)+'</p></div>'+localAudio+details(c)+
  (p?'<h3>下次复习 · '+(E.isDue(p)?'已到期':date(p.dueAt))+'</h3>':'')+
  '<details class="v-past"><summary>历次自评（'+past.length+'）</summary>'+past.map(x=>'<div class="v-line v-sub">'+date(x.at)+' · '+dirs[x.direction]+'<b>'+grades[x.rating]+'</b></div>').join('')+'</details>'+
  (id.startsWith('user-vocab-')?btn('archive:'+id,idx.archived.has(id)?'恢复此词':'停用此词，保留历史记录','v-link'):''));
  dialog.dataset.card=id;
+ if(custom){
+  const scope=owner, input=$('vLocalAudio'),remove=$('vRemoveAudio');
+  if(input)input.onchange=async()=>{
+   const file=input.files?.[0];if(!file)return;
+   input.disabled=true;
+   try{
+    await speech.setLocalClip(scope,id,c.display,file);
+    if(owner===scope&&dialog.open&&dialog.dataset.card===id){detail(id);announce('本机音频已保存。');}
+   }catch(e){if(owner===scope&&dialog.open)announce(e.message||'保存音频失败');}
+   finally{input.disabled=false;}
+  };
+  if(remove)remove.onclick=async()=>{try{await speech.removeLocalClip(scope,id);if(owner===scope&&dialog.open&&dialog.dataset.card===id){detail(id);announce('本机音频已删除。');}}catch(e){if(owner===scope&&dialog.open)announce(e.message||'删除失败');}};
+ }
 }
 function sourcePicker(){
  const counts=Object.fromEntries(Object.keys(sources).map(s=>[s,all.filter(c=>c.sourceLayer===s&&!idx.archived.has(c.id)).length]));
@@ -348,7 +367,7 @@ function render(){
 }
 function autoRead(){
  const q=session&&E.currentEntry(session);if(!settings.auto||!q||!byId.get(q.cardId))return;
- if((q.direction==='de-zh'&&!session.revealed)||(q.direction==='zh-de'&&session.revealed))say(byId.get(q.cardId).display);
+ if((q.direction==='de-zh'&&!session.revealed)||(q.direction==='zh-de'&&session.revealed))say(byId.get(q.cardId));
 }
 async function begin(reset=false){
  const unfinished=pending();
@@ -391,8 +410,9 @@ async function dispatch(act,target){
    target.setAttribute('aria-pressed',String(on));target.setAttribute('aria-label',on?'取消收藏':'收藏');
    if(screen==='browse')results();else if(screen!=='study')render();return;
   }
-  case 'say':case 'slow':say(byId.get(arg).display,cmd==='slow');return;
-  case 'auto':settings.auto=!settings.auto;remember();if(settings.auto){const q=E.currentEntry(session);if(q&&(q.direction==='de-zh'||session.revealed))say(byId.get(q.cardId).display);}else stop();return;
+  case 'say':case 'slow':say(byId.get(arg),cmd==='slow');return;
+  case 'example':say(byId.get(arg),false,true);return;
+  case 'auto':settings.auto=!settings.auto;remember();if(settings.auto){const q=E.currentEntry(session);if(q&&(q.direction==='de-zh'||session.revealed))say(byId.get(q.cardId));}else stop();return;
   case 'resume':{
    session=pending();
    if(session){
