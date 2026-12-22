@@ -7,7 +7,7 @@ const cards=JSON.parse(readFileSync(new URL('../words.json',import.meta.url),'ut
 const card=s=>cards.find(c=>c.display===s);
 const get=s=>a[card(s)?.id];
 test('every annotation has a real stable card ID, exact spelled parts, and valid component labels',()=>{
- const ids=new Map(cards.map(c=>[c.id,c]));assert.equal(cards.length,1293);assert.equal(Object.keys(a).length,259);
+ const ids=new Map(cards.map(c=>[c.id,c]));assert.equal(cards.length,1396);assert.equal(Object.keys(a).length,277);
  for(const [id,item] of Object.entries(a)){
   const c=ids.get(id);assert(c,id);
   assert(item.parts.length>=2,id);
