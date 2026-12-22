@@ -1,36 +1,36 @@
 // Cache one verified release at a time, never mix JS/JSON assets from different deployments.
 const prefix='deutsch-lernen:lektion8:';
-const version=prefix+'v14-modal-class';
+const version=prefix+'v15-perfekt-icons';
 const checks={
- "index.html": "2aa32edc2fec94567af1f40e7989bbb563b8b8c54d8d56426030b6270f4ea32d",
- "audio-index.js?v=14": "90e7769932e90806d7d813cf38002d512f069a071e7b028a2aea6236dbbdd089",
- "speech.js?v=14": "1a30f9042de9b51e16160c7bcb92b6d8d9dbc745d3853dfa52837a9504314ed9",
- "release.js?v=14": "c83eb0001eb39e3d18878f0cf4b9beccb3554005278bb981dc34d2e01df14650",
- "sync.js?v=14": "be2a3fce00a382e4d87030edb390a4f4f505b257b829f4269c7b98a677afcbd7",
- "course.js?v=14": "f9256b651b1320645ef541012391b7a65b0ac85a287a3afc688cc8b56c06a34c",
- "legacy.js?v=14": "bd06a673dcbf3fff7db87997332f9318084b7c239783a45409fcc8e598dbb23b",
- "legacy-diagram.js?v=14": "813f819bbd1cf9cefd90c166e918554d895e610bcbc75d126ee7b4afae5317d5",
- "app.js?v=14": "ba12b56b64ce40646e1b17255e8544b68a401b827087fe0af4e0b08dbb0e7b07",
- "app.css?v=14": "14a005f940f5f3badab9ffac67662e48812b757977c16260bea7d1e5e1a9b8e7",
- "words.json?v=14": "6e7736261a51b596a8c3bfb82c29ec7d2a153d32efc2af663e71a66ec2a7c692",
- "words.css?v=14": "fa7b6c9c1757d43909470650fa241e5b789821710db8dd938b142a0ced5e9b83",
- "words.js?v=14": "725aeae9b6c484f2ada0e1b6488d557ad0ca84a6057eb597c3a1df5e17f85ba3",
- "vocab-engine.js?v=14": "fa9da1759cffdbea2036351ef3cb9721c030230ae8d7a8b31b699bedc948e6c9",
- "word-store.js?v=14": "e34544632301174b6c4ac7bc3bef051bcd7a9b7c2f1fc0e543f2286a99dd9deb",
- "word-grammar.js?v=14": "ae07298cfb17be13e205e7b31927d50cf35bc91450dfc6bda8bdb4e6706da2ef",
+ "index.html": "76539587613186e76dff421e57df4b4effd4b4f081aff02605a4da437c2c7c93",
+ "audio-index.js?v=15": "90e7769932e90806d7d813cf38002d512f069a071e7b028a2aea6236dbbdd089",
+ "speech.js?v=15": "1a30f9042de9b51e16160c7bcb92b6d8d9dbc745d3853dfa52837a9504314ed9",
+ "release.js?v=15": "8ae46dc6b6ae5d9fa4fa4d9467455d6869621c430c5c086941a853fd4c1a4f52",
+ "sync.js?v=15": "be2a3fce00a382e4d87030edb390a4f4f505b257b829f4269c7b98a677afcbd7",
+ "course.js?v=15": "f4e18e752b3ba80e31275bb4c6c422aa0224e3cf400f57195b2035460a854872",
+ "legacy.js?v=15": "bd06a673dcbf3fff7db87997332f9318084b7c239783a45409fcc8e598dbb23b",
+ "legacy-diagram.js?v=15": "813f819bbd1cf9cefd90c166e918554d895e610bcbc75d126ee7b4afae5317d5",
+ "app.js?v=15": "bff617fb575da0b96bb0486fa12d5cfb09d7567ef87e6bba5c385b6fa10e6096",
+ "app.css?v=15": "14a005f940f5f3badab9ffac67662e48812b757977c16260bea7d1e5e1a9b8e7",
+ "words.json?v=15": "5b5835607a18c8ec47ae16c351ab462ef915a062cf74d0c7f102d565a49c9ecc",
+ "words.css?v=15": "606d058ce5ffa8f0abc148e5da67387e8a3d1bc23006977218ef60c2683eef79",
+ "words.js?v=15": "f6203f901f888f77f09f63b9913e17824393e7c10636d9e1ed0882033ba0b4f4",
+ "vocab-engine.js?v=15": "1d0e7212fb2a59ffdfb279cd4c34245d8e79b7ebda84bfd9d6ac87cbb3d06850",
+ "word-store.js?v=15": "21a58156dc1e12c33aeeb2d5c78e8329e2bd11a1fe464c6e4ab0e80f02cfe3cf",
+ "word-grammar.js?v=15": "ae07298cfb17be13e205e7b31927d50cf35bc91450dfc6bda8bdb4e6706da2ef",
  "manifest.webmanifest?v=5": "8cfe4ced29786cc1a18408c0914bcd45a52993556f35ca9b1b7d8753d1d5d224",
  "icon-192.png?v=5": "61d62c345d9bdbcecab5b77ad99072728b04d0c58c1729c3aabfc4955e7d4502",
  "icon-512.png?v=5": "de012de67da00422f7a038eb510ae8192c2c3c8e053426de20098144263efa9d",
  "icon-maskable.png?v=5": "2dae4cdbeeedb93a796687e66106ada979de7c581c0d9100fb7bc88e42356835",
  "favicon-48.png?v=5": "e2144ffc52a2624024c0298ed20a9cc9d9989e2b83f3808ce6776e564e918f42",
  "icon.svg": "a66614a0adc7474e15f00f4b85ba1270ef5b8189471b178f0b7101f65f407350",
- "compound-data.js?v=14": "7878c7e2ad9f1301fc2c27f341d90c5b7d5f048074756b553378331abc54c7bb",
- "start-v14.html": "2aa32edc2fec94567af1f40e7989bbb563b8b8c54d8d56426030b6270f4ea32d"
+ "compound-data.js?v=15": "cfec7db57a57a7b02a589144e30933e8678e77be91d838425857d873fc986db5",
+ "start-v15.html": "76539587613186e76dff421e57df4b4effd4b4f081aff02605a4da437c2c7c93"
 };
 const absolute=path=>new URL(path,self.registration.scope).href;
 const assets=new Map(Object.entries(checks).map(([p,h])=>[absolute(p),h]));
 const page=absolute('index.html');
-const release=14;
+const release=15;
 self.addEventListener('message',event=>{
  if(event.data?.type==='DL_GET_RELEASE')event.ports[0]?.postMessage({release});
 });
@@ -141,7 +141,7 @@ self.addEventListener('fetch',event=>{
   })());return;
  }
  // Only old release-pinned files may use the previous cache; never intercept API calls.
- if(/^[?]v=(?:[56789]|10|11|12|13)$/.test(u.search)||/\/(vocab-engine|word-store)\.js$/.test(u.pathname)&&!u.search){
+ if(/^[?]v=(?:[56789]|10|11|12|13|14)$/.test(u.search)||/\/(vocab-engine|word-store)\.js$/.test(u.pathname)&&!u.search){
   event.respondWith((async()=>{
    const keys=(await caches.keys()).filter(k=>k.startsWith(prefix)&&k!==version).reverse();
    for(const k of keys){const c=await caches.open(k);const old=await c.match(req)||await c.match(u.origin+u.pathname);if(old)return old;}
