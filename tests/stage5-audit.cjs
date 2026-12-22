@@ -4,11 +4,11 @@ const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 const data=f=>JSON.parse(read(f).slice(read(f).indexOf('=')+1).trim().replace(/;$/,''));
 const {questions:q,pending,units}=data('course.js'),l=data('legacy.js').questions,w=JSON.parse(read('words.json'));
 const types=new Set(q.map(x=>x.type));
-assert.equal(types.size,9);assert.equal(q.length,353);assert.equal(l.length,333);assert.equal(w.length,1293);
-assert.equal(new Set(q.map(x=>x.knowledgeId)).size,123);
+assert.equal(types.size,9);assert.equal(q.length,386);assert.equal(l.length,333);assert.equal(w.length,1293);
+assert.equal(new Set(q.map(x=>x.knowledgeId)).size,125);
 assert.equal(pending.length,4);
 for(const u of units)assert.equal(q.filter(x=>x.unit===u.id).length,u.questionCount);
-assert.equal(new Set([...q,...l].map(x=>x.id)).size,686);
+assert.equal(new Set([...q,...l].map(x=>x.id)).size,719);
 for(const x of q){
  if(x.options){assert.equal(x.options.length,4);assert.equal(x.options.filter(o=>o.correct).length,1);
  assert.equal(x.options.find(o=>o.correct).id,x.correctOptionId);assert(x.options.every(o=>o.explanation?.trim()&&o.text?.trim()));
@@ -39,4 +39,4 @@ const sw=read('sw.js'),checks=JSON.parse(sw.match(/const checks=(\{[\s\S]*?\});/
 for(const [url,sha] of Object.entries(checks)){
  assert.equal(crypto.createHash('sha256').update(fs.readFileSync(path.join(root,url.split('?')[0]))).digest('hex'),sha,url);
 }
-console.log('PASS: stage 5 source and release integrity, 10 unit groups, 123 points, 4 pending, 686 prompts, 1293 cards, '+Object.keys(checks).length+' asset hashes');
+console.log('PASS: stage 5 source and release integrity, 10 unit groups, 125 points, 4 pending, 719 prompts, 1293 cards, '+Object.keys(checks).length+' asset hashes');

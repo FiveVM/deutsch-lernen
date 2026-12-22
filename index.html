@@ -92,7 +92,7 @@ header .sub{color:#526571;max-width:80%}
 .stats>.stat::after{content:"";position:absolute;right:12px;top:50%;transform:translateY(-50%);width:26px;height:26px;opacity:.76;pointer-events:none;background:center/contain no-repeat}
 .stats>.stat:nth-child(1)::after{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%2334515d%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%225%22%20y%3D%225%22%20width%3D%2214%22%20height%3D%2216%22%20rx%3D%222%22%2F%3E%3Crect%20x%3D%229%22%20y%3D%223%22%20width%3D%226%22%20height%3D%224%22%20rx%3D%221%22%2F%3E%3Cpath%20d%3D%22m9%2013%202%202%204-4%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E")}
 .stats>.stat:nth-child(2)::after{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%2334515d%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%229%22%20r%3D%226%22%2F%3E%3Cpath%20d%3D%22m9%209%202%202%204-4M8%2014l-2%207%206-3%206%203-2-7%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E")}
-.stats>.stat:nth-child(3)::after{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%2334515d%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M5%2020V13m7%207V8m7%2012V3%22%20stroke-width%3D%222.5%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E")}
+.stats>.stat:nth-child(3)::after{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%2334515d%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M5%2020V14m7%207V8m7%2012V3%22%20stroke-width%3D%222.5%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E")}
 .stats>.stat:nth-child(2),.history-stats>.stat:nth-child(2){background:linear-gradient(145deg,#f3e3e8,#fbf5f7);border-color:#e6d3d9}
 .stats>.stat:nth-child(3),.history-stats>.stat:nth-child(3){background:linear-gradient(145deg,#e2eceb,#f5f9f8);border-color:#d3e1df}
 .stat strong{color:#293c49;font-variant-numeric:tabular-nums}
@@ -133,8 +133,8 @@ header .sub{color:#526571;max-width:80%}
 @media(prefers-reduced-motion:reduce){.section-card{transition:none}}
 
 #updateBanner{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;padding:10px 12px;background:#edf4ef;border:1px solid #c6dacf;border-radius:12px;font-size:13px}#updateBanner .btn{flex-shrink:0}
-</style><link rel="stylesheet" href="./app.css?v=13"><link rel="stylesheet" href="./words.css?v=13"></head><body>
-<header><div class="brand">Deutsch Lernen <span style="color:#7a9489;font-weight:500">/ 大学德语Ⅰ</span></div><div class="sub">Vorkurs · Lektion 1–9 · V13</div></header>
+</style><link rel="stylesheet" href="./app.css?v=14"><link rel="stylesheet" href="./words.css?v=14"></head><body>
+<header><div class="brand">Deutsch Lernen <span style="color:#7a9489;font-weight:500">/ 大学德语Ⅰ</span></div><div class="sub">Vorkurs · Lektion 1–9 · V14</div></header>
 <main>
 <div id="updateBanner" hidden><span id="updateMessage" role="status"></span><button type="button" id="applyUpdate" class="btn primary">刷新到新版</button></div>
 <div class="topbar"><div class="navtabs"><button class="tab active" data-page="home">课程目录</button><button class="tab" data-page="words">背单词</button><button class="tab" data-page="wrong">错题本</button><button class="tab" data-page="records">答题记录</button></div><span class="badge" id="overall">进度 0 / 0</span></div>
@@ -161,7 +161,7 @@ header .sub{color:#526571;max-width:80%}
 </dialog>
 <dialog id="speechDialog" aria-labelledby="speechTitle">
  <div class="speech-head"><h2 id="speechTitle">德语发音设置</h2><button type="button" class="btn" id="speechClose">关闭</button></div>
- <p class="tiny">V13 · 背单词、例句及听力使用内置德国德语 MP3，无需安装手机语音包。</p>
+ <p class="tiny">V14 · 背单词、例句及听力使用内置德国德语 MP3，无需安装手机语音包。</p>
  <p id="speechState" role="status" class="speech-state"></p>
  <label for="speechRate">朗读语速</label>
  <select id="speechRate"><option value="0.65">0.65× · 很慢</option><option value="0.8">0.80× · 慢</option><option value="0.92">0.92× · 学习语速</option><option value="1">1.00× · 正常</option><option value="1.15">1.15× · 稍快</option></select>
@@ -169,7 +169,7 @@ header .sub{color:#526571;max-width:80%}
  <select id="speechSample"><option value="die">die</option><option value="der">der</option><option value="das">das</option><option value="die Katze">die Katze</option><option value="Guten Tag! Ich lerne Deutsch.">Guten Tag! Ich lerne Deutsch.</option><option value="Ich möchte einen Kaffee, bitte.">Ich möchte einen Kaffee, bitte.</option></select>
  <div class="speech-actions"><button type="button" class="btn primary" id="speechTest">▶ 试听</button> <a id="speechDirect" target="_blank" rel="noopener" hidden>直接打开音频</a></div>
  <p id="speechFeedback" class="tiny" role="status"></p>
- <div class="speech-actions"><button type="button" class="btn" id="checkUpdateSpeech">检查更新 · V13</button></div><p id="updateStatusSpeech" class="tiny" role="status"></p>
+ <div class="speech-actions"><button type="button" class="btn" id="checkUpdateSpeech">检查更新 · V14</button></div><p id="updateStatusSpeech" class="tiny" role="status"></p>
  <div class="speech-download"><button type="button" class="btn" id="speechDownload">下载全部离线音频</button>
   <progress id="speechProgress" hidden value="0" max="1"></progress><p id="speechCacheState" class="tiny" role="status"></p></div>
  <details class="speech-help"><summary>自添词语音</summary><p>新增词若已有同名内置音频，可直接使用；尚未收录的词，可在词卡详情添加自己的本机音频。</p>
@@ -224,8 +224,8 @@ header .sub{color:#526571;max-width:80%}
 <div id="historyRows"></div>
 </details>
 <div id="recordFilter"></div><div id="recordList" class="review-list"></div></div></section>
-</main><footer>登录学习账户后自动同步。未登录时记录仅保存在当前设备。<div style="margin-top:8px"><button type="button" class="btn" id="checkUpdate">检查更新 · V13</button><p id="updateStatus" role="status" class="tiny"></p></div></footer>
-<script src="./course.js?v=13"></script><script src="./legacy.js?v=13"></script><script src="./legacy-diagram.js?v=13"></script><script src="./audio-index.js?v=13"></script><script src="./speech.js?v=13"></script><script src="./app.js?v=13"></script>
+</main><footer>登录学习账户后自动同步。未登录时记录仅保存在当前设备。<div style="margin-top:8px"><button type="button" class="btn" id="checkUpdate">检查更新 · V14</button><p id="updateStatus" role="status" class="tiny"></p></div></footer>
+<script src="./course.js?v=14"></script><script src="./legacy.js?v=14"></script><script src="./legacy-diagram.js?v=14"></script><script src="./audio-index.js?v=14"></script><script src="./speech.js?v=14"></script><script src="./app.js?v=14"></script>
 <script id="tools-script">
 $('installTools').onclick=()=>{
   $('installNow').hidden=!installRequest;
@@ -245,4 +245,4 @@ $('installNow').onclick=async()=>{
     $('installAdvice').textContent='浏览器暂时无法弹出安装提示，请从浏览器菜单里选择安装。';
   }
 };
-</script><script src="./release.js?v=13"></script><script src='./sync.js?v=13'></script><script type="module" src="./words.js?v=13"></script></body></html>
+</script><script src="./release.js?v=14"></script><script src='./sync.js?v=14'></script><script type="module" src="./words.js?v=14"></script></body></html>
