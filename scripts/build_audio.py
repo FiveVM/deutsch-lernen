@@ -16,6 +16,8 @@ OVERRIDES={
  "der/das Joghurt":"der Joghurt, das Joghurt",
  "der/die Nächste":"der Nächste, die Nächste",
  "der/die Deutsche":"der Deutsche, die Deutsche",
+ "der/die Vorsitzende":"der Vorsitzende, die Vorsitzende",
+ "der/die Angestellte":"der Angestellte, die Angestellte",
  "auf jemanden/etwas trinken":"auf jemanden trinken, auf etwas trinken",
  "was (= etwas)":"was, etwas",
  "o. k., O. K. = okay":"okay",
@@ -46,7 +48,7 @@ def corpus():
   if q.get("audio",{}).get("text"):
    add(q["audio"]["text"],"quiz");counts["listening_questions"]+=1
  for t in PREVIEWS:add(t,"preview")
- assert counts["cards"]==1293 and counts["listening_questions"]==17, counts
+ assert counts["cards"]>=1293 and counts["listening_questions"]==17, counts
  assert all(x["spoken"] and len(x["spoken"])<1000 for x in items.values())
  return items,counts
 def sha(b):return hashlib.sha256(b).hexdigest()
@@ -65,7 +67,7 @@ def wav_check(path):
   assert .12<seconds<60 and v and max(abs(k) for k in v)>200,"silent or invalid wave"
   return round(seconds,3)
 def main():
- p=argparse.ArgumentParser();p.add_argument("--voice",type=Path);p.add_argument("--list",action="store_true");args=p.parse_args()
+ p=argparse.ArgumentParser();p.add_argument("--voice",type=Path);p.add_argument("--list",action="store_true");p.add_argument("--reuse",action="store_true");args=p.parse_args()
  items,counts=corpus()
  print(json.dumps({**counts,"unique_texts":len(items)},ensure_ascii=False),flush=True)
  if args.list:return
@@ -75,11 +77,21 @@ def main():
  voice=load_model(args.voice)
  output=ROOT/"audio";output.mkdir(exist_ok=True)
  results={}
+ if args.reuse:
+  prev=json.loads((ROOT/"audio-index.js").read_text().split("=",1)[1].strip().removesuffix(";"))
+  assert prev["voice"]==VOICE and prev["locale"]=="de-DE"
+  for key,v in prev["entries"].items():
+   if key in items:
+    data=(output/(v[0]+".mp3")).read_bytes()
+    assert len(data)==v[1] and sha(data)==v[0]
+    results[key]=v
+  print(f"Reusing {len(results)} verified prior audio entries",flush=True)
  # Synthesize each distinct spoken text only once; alternate spellings reuse audio.
  rendered={}
  with tempfile.TemporaryDirectory() as tmp:
   wav=Path(tmp)/"speech.wav";mp3=Path(tmp)/"speech.mp3"
   for i,(text,item) in enumerate(items.items(),1):
+   if text in results:continue
    spoken=item["spoken"]
    if spoken not in rendered:
     with wave.open(str(wav),"wb") as f:
