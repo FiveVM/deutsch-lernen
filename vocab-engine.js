@@ -8,7 +8,7 @@ export const DIRECTIONS = Object.freeze(['de-zh','zh-de','mixed']);
 export const DAY = 86400000;
 const MINUTE=60000;
 export const INTERVAL_DAYS=Object.freeze([0,1,3,7,14,30,60]);
-export const UNITS = Object.freeze([...Array.from({length:6},(_,i)=>'V'+(i+1)),...Array.from({length:9},(_,i)=>'L'+(i+1))]);
+export const UNITS = Object.freeze([...Array.from({length:6},(_,i)=>'V'+(i+1)),...Array.from({length:10},(_,i)=>'L'+(i+1))]);
 export const LAYERS = Object.freeze(['textbook','textbook_names','textbook_context','class_notes','external','custom']);
 const validTime=(v)=>{if(!Number.isSafeInteger(v)||v<0||v>8.64e15-DAY*60)throw new TypeError('Invalid timestamp');return v};
 const arr=(v)=>Array.isArray(v)?v:[];
