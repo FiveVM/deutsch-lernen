@@ -289,3 +289,5 @@ body.word-view{background:#f6f8fa;color:#213945;--v-ink:#203845;--v-blue:#285f77
 @media(max-width:380px){.v-compound{padding:10px}.v-comp-part,.v-comp-link{gap:4px 8px}.v-comp-lex strong{font-size:14px}}
 
 .v-plural-token{white-space:nowrap}
+
+.v-perfect{display:flex;flex-wrap:wrap;gap:8px 24px;padding:8px 0;color:#526675;font-size:13px}.v-perfect b{display:block;font-size:18px;color:#354c62;margin-top:3px;overflow-wrap:anywhere}.v-perfect span{min-width:90px}
