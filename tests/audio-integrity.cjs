@@ -14,8 +14,8 @@ assert.equal(files.size,report.unique_mp3);assert.equal(bytes,report.total_bytes
 assert.equal(sha(read('audio-index.js')),report.index_sha256);
 assert.equal(sha(read('words.json')),report.source_words_sha256);
 assert.equal(sha(read('course.js')),report.source_course_sha256);
-assert.equal(report.cards,1293);assert.equal(report.example_cards,60);assert.equal(report.listening_questions,17);
-assert.equal(Object.keys(entries).length,1364);
+assert.equal(report.cards,words.length);assert.equal(report.example_cards,60);assert.equal(report.listening_questions,17);
+assert.equal(Object.keys(entries).length,new Set(expected.map(t=>t.normalize("NFC").trim())).size);
 assert.ok(files.size>1250,'No accidental reuse of one placeholder音频 across words');
 assert.notEqual(entries.die[0],entries.der[0]);assert.notEqual(entries.die[0],entries.das[0]);
 console.log('PASS actual production German clips, all text mappings, '+files.size+' files, '+bytes+' bytes, SHA-256 verified.');
