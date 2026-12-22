@@ -8,9 +8,9 @@ const {DAY}=e, MIN=60000;
 const all=e.filterCards(catalog),id=all[0].id;
 const ev=(rating,at=t,cardId=id,id2=rating+'-'+at+'-'+cardId)=>({id:id2,cardId,rating,at});
 const plan=(options={},events=[])=>e.planSession(catalog,events,{now:t,seed:'test',sessionId:'round',...options});
-test('corpus: 1235 default, 1293 opt-in, 15 units and stable unique IDs',()=>{
- assert.equal(all.length,1235);assert.equal(e.filterCards(catalog,{layers:'all'}).length,1293);
- assert.equal(new Set(catalog.cards.map(c=>c.id)).size,1293);
+test('corpus: 1326 default, 1396 opt-in, 16 units and stable unique IDs',()=>{
+ assert.equal(all.length,1326);assert.equal(e.filterCards(catalog,{layers:'all'}).length,1396);
+ assert.equal(new Set(catalog.cards.map(c=>c.id)).size,1396);
  for(const u of e.UNITS)assert(e.filterCards(catalog,{units:[u]}).length>0,u);
  assert.equal(e.filterCards(catalog,{units:['L9']}).length,133);
 });
@@ -27,7 +27,7 @@ test('custom cards require explicit source opt-in and valid categories; duplicat
  const x={de:'das Testheft',zh:'测试练习册',pos:'noun',gender:['n'],units:['L9']};
  const y=e.addCustomCards(catalog,[x,x,{de:'',zh:'a'},{...x,sourceLayer:'textbook'}],{idFactory:()=> 'test'});
  assert.equal(y.accepted.length,1);assert.equal(y.duplicates.length,1);assert.equal(y.invalid.length,2);
- assert.equal(e.filterCards(y.cards).length,1235);assert.equal(e.filterCards(y.cards,{layers:['custom'],categories:['noun_n']}).length,1);
+ assert.equal(e.filterCards(y.cards).length,1326);assert.equal(e.filterCards(y.cards,{layers:['custom'],categories:['noun_n']}).length,1);
  assert.equal(e.addCustomCards(y.cards,[x]).duplicates.length,1);
 });
 test('20 distinct cards, seeded order, scoped direction and no-match states',()=>{
@@ -39,16 +39,16 @@ test('20 distinct cards, seeded order, scoped direction and no-match states',()=
  assert.equal(plan({mode:'review'}).emptyReason,'no_eligible_cards');
  assert.throws(()=>plan({size:0}));assert.throws(()=>plan({size:101}));
 });
-test('free cycle: no duplicates across all 62 rounds, no silent restart',()=>{
+test('free cycle: no duplicates across all 67 rounds, no silent restart',()=>{
  let seen=[];let rounds=0;
  for(;;){
   const s=plan({mode:'free',cycleSeen:seen,seed:rounds,sessionId:'free'+rounds});
   assert(s.initialIds.every(x=>!seen.includes(x)));
   if(!s.queue.length){assert.equal(s.emptyReason,'cycle_exhausted');break}
   seen=[...seen,...s.initialIds];rounds++;
-  assert(rounds<=62);
+  assert(rounds<=67);
  }
- assert.equal(seen.length,1235);assert.equal(rounds,62);
+ assert.equal(seen.length,1326);assert.equal(rounds,67);
  assert.equal(plan({mode:'free',cycleSeen:[]}).queue.length,20);
 });
 test('daily prioritizes overdue, new excludes reviewed, weak and review differ',()=>{
@@ -122,7 +122,7 @@ test('stats count unique words vs attempts, timezone day boundary and source fil
  const prev=now-30*MIN;const same=now-10*MIN;
  const logs=[ev('again',prev,id),ev('hard',same,id),ev('good',now,id)];
  const a=e.stats(catalog,logs,{},now,'Asia/Taipei');
- assert.equal(a.total,1235);assert.equal(a.new,1234);assert.equal(a.seen,1);assert.equal(a.todayCards,1);assert.equal(a.todayAttempts,2);assert.equal(a.todayRatings.hard,1);
+ assert.equal(a.total,1326);assert.equal(a.new,1325);assert.equal(a.seen,1);assert.equal(a.todayCards,1);assert.equal(a.todayAttempts,2);assert.equal(a.todayRatings.hard,1);
  assert.equal(e.stats(catalog,logs,{},now,'UTC').todayAttempts,3);
  assert.equal(e.stats(catalog,logs,{layers:['textbook_names']},now).todayAttempts,0);
 });
