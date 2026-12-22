@@ -24,7 +24,7 @@ async function fakeFetch(url,opts){
   assert.equal(opts.headers.Prefer,'resolution=ignore-duplicates,return=minimal');
   for(const r of JSON.parse(opts.body)){
    assert.equal(r.user_id,uid);assert(r.id);assert('duration_seconds' in r);
-   assert(/^(Lektion 8|V|L[1-9])$/.test(r.lesson));
+   assert(/^(Lektion 8|V|L(?:[1-9]|10))$/.test(r.lesson));
    if(r.question_id.startsWith('dl3-'))assert(r.selected_answer.startsWith('DL3:'));
    else assert.equal(r.lesson,'Lektion 8');
    if(r.is_correct===null)assert.equal(r.correct_answer,'自评题（不计正确率）');
@@ -34,7 +34,7 @@ async function fakeFetch(url,opts){
   return json(null,204);
  }
  assert.equal(u.searchParams.get('user_id'),'eq.'+uid);
- assert.equal(u.searchParams.get('lesson'),'in.("Lektion 8","V","L1","L2","L3","L4","L5","L6","L7","L8","L9")');
+ assert.equal(u.searchParams.get('lesson'),'in.("Lektion 8","V","L1","L2","L3","L4","L5","L6","L7","L8","L9","L10")');
  const cursor=u.searchParams.get('id')?.slice(3)||'';
  return json([...db.values()].filter(r=>r.user_id===uid&&r.id>cursor).sort((a,b)=>a.id.localeCompare(b.id)).slice(0,500).map(r=>({...r,answered_at:r.answered_at.replace('Z','+00:00')})));
 }
@@ -57,8 +57,8 @@ const submitDirect=(a,id,choice)=>{const str=JSON.stringify(choice);return a.run
 (async()=>{
  const store=new Map([['deutsch-lektion8-app-v3',JSON.stringify({answers:{q1:0}})]]);
  let a=app(store);
- assert.equal(a.run('NEW.length'),386);assert.equal(a.run('OLD.length'),333);assert.equal(a.run('QUESTIONS.length'),719);
- assert.equal(a.run('new Set(QUESTIONS.map(q=>q.id)).size'),719);assert.equal(a.run('state.answers.q1'),0);
+ assert.equal(a.run('NEW.length'),473);assert.equal(a.run('OLD.length'),333);assert.equal(a.run('QUESTIONS.length'),806);
+ assert.equal(a.run('new Set(QUESTIONS.map(q=>q.id)).size'),806);assert.equal(a.run('state.answers.q1'),0);
  assert.equal(a.run('counts(NEW).done'),0);assert(a.el('sectionGrid').innerHTML.includes('历史题库'));
  // Validate grading and round-trip for every new question type.
  const audited=JSON.parse(a.run(`JSON.stringify(NEW.map(q=>{
@@ -103,5 +103,5 @@ const submitDirect=(a,id,choice)=>{const str=JSON.stringify(choice);return a.run
  const c=app();const backup=a.run('JSON.stringify(makeBackup())');const imported=c.run('JSON.stringify(mergeBackup(JSON.parse('+JSON.stringify(backup)+')))');assert.equal(JSON.parse(imported).added,4);
  assert.equal(JSON.parse(c.run('JSON.stringify(mergeBackup(JSON.parse('+JSON.stringify(backup)+')))')).added,0);
  const wrong=app();await login(wrong,'test@example.test',true,'wrong');assert(!wrong.store.has('deutsch-sync-v1:session'));
- console.log('PASS: 719 IDs preserved; all 386 grading/encoding paths; translation hide/reveal/next; 333 legacy answer indexes; private fields absent; diagram and clock rendering; offline queue, dedup, account isolation, cross-device restore, null self-review, backups, login refresh.');
+ console.log('PASS: 806 IDs preserved; all 473 grading/encoding paths; translation hide/reveal/next; 333 legacy answer indexes; private fields absent; diagram and clock rendering; offline queue, dedup, account isolation, cross-device restore, null self-review, backups, login refresh.');
 })().catch(e=>{console.error(e);process.exit(1)});
