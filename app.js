@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LEGACY_STORAGE_KEY='deutsch-lektion8-app-v3';
 let STORAGE_KEY=LEGACY_STORAGE_KEY;
-const unitNames={V:'Vorkurs',L1:'Lektion 1',L2:'Lektion 2',L3:'Lektion 3',L4:'Lektion 4',L5:'Lektion 5',L6:'Lektion 6',L7:'Lektion 7',L8:'Lektion 8',L9:'Lektion 9',archive:'历史题库'};
+const unitNames={V:'Vorkurs',L1:'Lektion 1',L2:'Lektion 2',L3:'Lektion 3',L4:'Lektion 4',L5:'Lektion 5',L6:'Lektion 6',L7:'Lektion 7',L8:'Lektion 8',L9:'Lektion 9',L10:'Lektion 10',archive:'历史题库'};
 const sectionTitles={
  V:{'1–2':'问候与自我介绍','3':'姓名与来源','4':'数字与听力','5–6':'年龄与基本表达'},
  L1:{G1:'人称代词',G2:'动词变位',G3:'命令式',G4:'冠词与名词复数',W1:'拼写与大小写'},
@@ -14,7 +14,8 @@ const sectionTitles={
  L6:{G1:'情态动词',G2:'第四格人称代词',G3:'可分动词与句框',W1:'复合名词',W3:'用餐交际'},
  L7:{G1:'第三格人称代词',G2:'第三格动词',G3:'第三格冠词和词尾',G4:'mit 介词',G5:'双宾语语序',W1:'祝愿与交际'},
  L8:{G1:'自由说明语',G2:'支配第三格的介词',G3:'支配第四格的介词',G4:'句子成分与语序',W1:'不定式名词化',W3:'弱变化阳性名词'},
- L9:{G1:'双向介词与位置方向动词',G2:'情态动词综合',G3:'不定代词',T2:'课文与双向翻译',W1:'居住与评价'}
+ L9:{G1:'双向介词与位置方向动词',G2:'情态动词综合',G3:'不定代词',T2:'课文与双向翻译',T3:'房屋规定与课文',W1:'居住与评价','W1–2/T':'居住、评价与固定搭配'},
+ L10:{G1:'完成时构成、语序与用法',G2:'haben / sein 助动词',G3:'规则第二分词',G4:'可分动词第二分词',G5:'不可分动词与 -ieren',G6:'强变化与混合变化第二分词','Ü4':'课堂易错题'}
 };
 const defaultState=()=>({answers:{},answerTimes:{},retrying:{},currentSection:'vocab',currentIds:[],currentIndex:0,selected:null,lessonOpen:true,unitOpen:{}});
 let state=defaultState();
@@ -78,7 +79,7 @@ function solutionLabel(q){
  return SELF_MARK;
 }
 const lessonFor=q=>q.legacy?'Lektion 8':q.unit;
-const LESSON_FILTER='in.("Lektion 8","V","L1","L2","L3","L4","L5","L6","L7","L8","L9")';
+const LESSON_FILTER='in.("Lektion 8","V","L1","L2","L3","L4","L5","L6","L7","L8","L9","L10")';
 const encodeAnswer=(q,a)=>q.legacy?answerLabel(q,a):'DL3:'+JSON.stringify(a);
 function decodeAnswer(row){
  const q=qById(row.question_id);if(!q||row.lesson!==lessonFor(q))return undefined;
@@ -98,6 +99,8 @@ function showPage(name){
  window.vocab?.navigate(name==='words');
  window.scrollTo({top:0,behavior:'auto'});
 }
+const sectionIcons={"V":{"1–2":"dialogue","3":"people","4":"headphones","5–6":"dialogue"},"L1":{"G1":"people","G2":"verb","G3":"imperative","G4":"article","W1–2":"letters"},"L2":{"G1":"verb","G2":"people","G3":"question","G4":"link","W1–2":"dialogue"},"L3":{"G1":"verb","G2":"article","G3":"direction","G4":"location","W1":"clock","W2":"calendar","W3":"calendar"},"L4":{"G1":"syntax","G1/课文":"network","G2":"layers","G3":"question","W1–2":"letters"},"L5":{"G1":"modal","G2":"akk","G3":"people","G4":"negation","W1":"number","W2–3":"shopping"},"L6":{"G1":"modal","G2":"people","G3":"split","W1":"blocks","W3/T":"dialogue"},"L7":{"G1":"people","G2":"link","G3":"article","G4":"dat","G5":"syntax","W1–2/T":"dialogue","课堂补充":"indefinite"},"L8":{"G1":"location","G2":"dat","G3":"akk","G4":"syntax","T":"text","T/课堂":"link","T/课文":"clock","W1":"nominal","W3":"declension"},"L9":{"G1":"dual","G2":"modal","G3":"indefinite","T2":"translation","T3":"text","W1–2/T":"link","课堂补充":"clipboard"},"L10":{"G1":"history","G2":"shuffle","G3":"puzzle","G4":"split","G5":"blocks","G6":"verb","Ü4":"target"},"archive":{"vocab":"link","akk":"akk","dat":"dat","wechsel":"dual","verbs":"direction","bookpractice":"text","classnotes":"clipboard"}};
+const sectionIcon=s=>sectionIcons[s.unit]?.[s.legacy?s.id:s.code]||"layers";
 function sectionLabel(s){return (s.legacy?'旧版 · ':s.code+' · ')+s.name;}
 function renderHome(){
  renderStats();$('lessonBody').hidden=state.lessonOpen===false;$('lessonArrow').textContent=state.lessonOpen===false?'展开⌄':'收起⌃';$('lessonToggle').setAttribute('aria-expanded',String(state.lessonOpen!==false));
@@ -105,7 +108,7 @@ function renderHome(){
  root.innerHTML=[...knownUnits,{id:'archive',title:'原版保留 · 不计入新版进度'}].map((u,i)=>{
    const list=unitQuestions(u.id),c=counts(list),sections=SECTIONS.filter(s=>s.unit===u.id);
    const open=state.unitOpen[u.id]??(i===0);
-   const cards=sections.map(s=>{const l=secQuestions(s.id),x=counts(l),points=new Set(l.map(q=>q.point)).size;return '<button class="section-card" data-section="'+esc(s.id)+'"><div class="section-name">'+esc(sectionLabel(s))+'</div><div class="section-cn">'+esc(s.legacy?s.cn||'历史练习':l[0]?.point||'')+'</div><div class="mini-progress"><span style="width:'+Math.round(x.done/Math.max(x.total,1)*100)+'%"></span></div><div class="section-meta"><span>'+l.length+' 道题 · '+points+' 个知识点</span><span>'+x.done+'/'+x.total+' 已答</span></div></button>';}).join('');
+   const cards=sections.map(s=>{const l=secQuestions(s.id),x=counts(l),points=new Set(l.map(q=>q.point)).size;return '<button class="section-card" data-icon="'+sectionIcon(s)+'" data-section="'+esc(s.id)+'"><div class="section-name">'+esc(sectionLabel(s))+'</div><div class="section-cn">'+esc(s.legacy?s.cn||'历史练习':l[0]?.point||'')+'</div><div class="mini-progress"><span style="width:'+Math.round(x.done/Math.max(x.total,1)*100)+'%"></span></div><div class="section-meta"><span>'+l.length+' 道题 · '+points+' 个知识点</span><span>'+x.done+'/'+x.total+' 已答</span></div></button>';}).join('');
    return '<details class="course-unit" data-unit="'+u.id+'" '+(open?'open':'')+'><summary><span><strong>'+esc(unitNames[u.id])+'</strong><small>'+esc(u.title)+'</small></span><span class="unit-count">'+c.done+'/'+c.total+'<span class="unit-chevron">⌄</span></span></summary><div class="unit-content"><div class="unit-actions"><button class="btn" data-unit-start="'+u.id+'">练习本单元全部</button></div><div class="section-grid">'+cards+'</div></div></details>';
  }).join('');
  root.querySelectorAll('[data-unit]').forEach(d=>d.addEventListener('toggle',()=>{state.unitOpen[d.dataset.unit]=d.open;save();}));
