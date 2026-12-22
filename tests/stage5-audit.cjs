@@ -4,11 +4,11 @@ const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 const data=f=>JSON.parse(read(f).slice(read(f).indexOf('=')+1).trim().replace(/;$/,''));
 const {questions:q,pending,units}=data('course.js'),l=data('legacy.js').questions,w=JSON.parse(read('words.json'));
 const types=new Set(q.map(x=>x.type));
-assert.equal(types.size,9);assert.equal(q.length,386);assert.equal(l.length,333);assert.equal(w.length,1293);
-assert.equal(new Set(q.map(x=>x.knowledgeId)).size,125);
+assert.equal(types.size,9);assert.equal(q.length,473);assert.equal(l.length,333);assert.equal(w.length,1396);
+assert.equal(new Set(q.map(x=>x.knowledgeId)).size,143);
 assert.equal(pending.length,4);
 for(const u of units)assert.equal(q.filter(x=>x.unit===u.id).length,u.questionCount);
-assert.equal(new Set([...q,...l].map(x=>x.id)).size,719);
+assert.equal(new Set([...q,...l].map(x=>x.id)).size,806);
 for(const x of q){
  if(x.options){assert.equal(x.options.length,4);assert.equal(x.options.filter(o=>o.correct).length,1);
  assert.equal(x.options.find(o=>o.correct).id,x.correctOptionId);assert(x.options.every(o=>o.explanation?.trim()&&o.text?.trim()));
@@ -27,9 +27,9 @@ assert(q.find(x=>x.id==='dl3-L06-G3-02-003')?.audio?.cn?.includes('保罗')||q.f
 assert(q.find(x=>x.audio?.text.startsWith('Ich möchte eine Suppe'))?.audio.cn.includes('汤'));
 const row=x=>w.find(c=>c.display===x);
 assert(!row('das Internet').plural?.length);assert(row('zuhören').cases.includes('Dat'));
-assert.equal(new Set(w.map(x=>x.id)).size,1293);
-assert.equal(new Set(w.map(x=>[x.display,x.pos,x.zh].join('|'))).size,1293);
-assert.equal(w.filter(x=>x.sourceLayer==='textbook').length,1235);
+assert.equal(new Set(w.map(x=>x.id)).size,1396);
+assert.equal(new Set(w.map(x=>[x.display,x.pos,x.zh].join('|'))).size,1396);
+assert.equal(w.filter(x=>x.sourceLayer==='textbook').length,1326);
 for(const x of w){
  assert(x.display.trim()&&x.zh.trim()&&x.units.length&&x.categories.length);
  if(x.pos==='noun'){assert(x.article&&x.pluralStatus);assert(x.categories.includes('noun'));for(const g of x.gender||[])assert(x.categories.includes('noun_'+g));}
@@ -39,4 +39,4 @@ const sw=read('sw.js'),checks=JSON.parse(sw.match(/const checks=(\{[\s\S]*?\});/
 for(const [url,sha] of Object.entries(checks)){
  assert.equal(crypto.createHash('sha256').update(fs.readFileSync(path.join(root,url.split('?')[0]))).digest('hex'),sha,url);
 }
-console.log('PASS: stage 5 source and release integrity, 10 unit groups, 125 points, 4 pending, 719 prompts, 1293 cards, '+Object.keys(checks).length+' asset hashes');
+console.log('PASS: stage 5 source and release integrity, 11 unit groups, 143 points, 4 pending, 806 prompts, 1396 cards, '+Object.keys(checks).length+' asset hashes');
