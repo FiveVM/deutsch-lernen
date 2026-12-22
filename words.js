@@ -1,7 +1,7 @@
-import * as E from './vocab-engine.js?v=14';
-import * as Store from './word-store.js?v=14';
-import {studyFaces,nounLabel,presentTable} from './word-grammar.js?v=14';
-import {compoundAnnotations} from './compound-data.js?v=14';
+import * as E from './vocab-engine.js?v=15';
+import * as Store from './word-store.js?v=15';
+import {studyFaces,nounLabel,presentTable} from './word-grammar.js?v=15';
+import {compoundAnnotations} from './compound-data.js?v=15';
 
 const $=id=>document.getElementById(id);
 const root=$('wordsPage'),view=$('vView'),dialog=$('vDialog'),account=window.wordAccount;
@@ -104,7 +104,7 @@ async function sync(full=false){
 }
 async function loadWords(){
  if(base)return;
- if(!fetching)fetching=fetch('./words.json?v=14').then(async r=>{
+ if(!fetching)fetching=fetch('./words.json?v=15').then(async r=>{
    if(!r.ok)throw Error('missing');const data=await r.json();
    if(!Array.isArray(data)||!data.length)throw Error('invalid');
    base=data;
@@ -231,10 +231,17 @@ function presentMarkup(c){
  const formHtml=({text,highlight})=>highlight?h(text.slice(0,highlight[0]))+'<mark class="v-conj-mark">'+h(text.slice(highlight[0],highlight[1]))+'</mark>'+h(text.slice(highlight[1])):h(text);
  return '<div class="v-conjugation"><div class="v-conj-head">'+h(table.title)+'</div><table class="v-conj-table" aria-label="'+h(table.title)+'"><tbody>'+table.rows.map(r=>'<tr><th scope="row">'+h(r.person)+'</th><td lang="de">'+formHtml(r)+'</td></tr>').join('')+'</tbody></table>'+(table.note?'<p class="v-conj-note">'+h(table.note)+'</p>':'')+'</div>';
 }
+function perfectMarkup(c){
+ const v=c.pos==='verb'&&c.verbForms;
+ if(!v?.partizip2||!v?.perfektAux||v.konjunktivII3&&c.display==='möchte / möchten')return '';
+ const aux=String(v.perfektAux).replace(/\s*\/\s*/g,' / ');
+ const modal=['können','müssen','dürfen','wollen','sollen','mögen'].includes(c.display);
+ return '<div class="v-conjugation"><div class="v-conj-head">现在完成时 · Perfekt</div><div class="v-perfect"><span>助动词 <b lang="de">'+h(aux)+'</b></span><span>Partizip II <b lang="de">'+h(v.partizip2)+'</b></span></div>'+(modal?'<p class="v-conj-note">情态动词单独使用时为此分词；和其他动词的不定式连用时通常使用双不定式。</p>':aux.includes('/')?'<p class="v-conj-note">助动词须根据实际用法选择。</p>':'')+'</div>';
+}
 function presentNotes(c){
  const note=String(c.grammarNotes||'');
- // Do not display past/perfect-tense notes in the current present-tense lesson.
- return note.replace(/完成时助动词按用法：[^。]*。/g,'').replace(/情态动词第二分词为单独使用时形式；[^。]*。/g,'').replace(/常用变位：[^。]*。/g,'').trim();
+ // The present table and Perfekt summary are separate; no Präteritum paradigm.
+ return note.replace(/常用变位：[^。]*。/g,'').trim();
 }
 function compoundMarkup(c){
  const a=compoundAnnotations[c.id];
@@ -257,7 +264,7 @@ function details(c){
  const refl=(g.reflexiveComplements||[]).map(x=>x.pronoun+' '+(caseLabel[x.case]||x.case));
  const notes=[...plus,...prep,...refl,...(g.otherComplements||[]).map(v=>caseLabel[v]||v)];
  // Noun article and plural are now in the revealed heading; no duplicate rows.
- const lines=compoundMarkup(c)+presentMarkup(c)+textRow('支配格',g.prepositionCases?.map(v=>caseLabel[v]||v).join(' / '))+textRow('搭配',notes.join(' · '))+textRow('用法',presentNotes(c));
+ const lines=compoundMarkup(c)+presentMarkup(c)+perfectMarkup(c)+textRow('支配格',g.prepositionCases?.map(v=>caseLabel[v]||v).join(' / '))+textRow('搭配',notes.join(' · '))+textRow('用法',presentNotes(c));
  return !lines&&!c.example?.de?'':'<div class="v-details">'+lines+(c.example?.de?'<div class="v-example"><div lang="de">'+h(c.example.de)+'</div>'+btn('example:'+c.id,ic('sound',16)+'朗读例句','v-link','aria-label="朗读德语例句"')+'<details><summary>查看例句翻译</summary>'+h(c.example.zh)+'</details></div>':'')+'</div>';
 }
 const nounNotes=notes=>notes.length?'<div class="v-noun-notes">'+notes.map(n=>'<span>'+h(n)+'</span>').join(' · ')+'</div>':'';
