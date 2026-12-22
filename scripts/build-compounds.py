@@ -12,7 +12,28 @@ cards=json.loads((root/'words.json').read_text())
 # For this annotation only: use the meaning relevant to the compound, not
 # necessarily every sense of the base card. Supplemental bases do not become
 # study cards. Nouns: article, lemma, full plural(s), Chinese; — = usually singular.
-extra='''das Blei||铅
+extra='''der Tisch|Tische|桌子
+die Nacht|Nächte|夜晚
+die Zeit|Zeiten|时间
+die Schrift|Schriften|文字；出版物
+die Wand|Wände|墙；板
+die Hose|Hosen|裤子
+die Küche|Küchen|厨房
+der Schrank|Schränke|柜子
+der Leiter|Leiter|负责人
+die Stadt|Städte|城市
+die Rundfahrt|Rundfahrten|环游
+der Betrieb|Betriebe|企业
+der Ski|Skier|滑雪板
+der Schuh|Schuhe|鞋
+der Club|Clubs|俱乐部
+der Platz|Plätze|位置；名额
+die Kunst|Künste|艺术
+die Ausstellung|Ausstellungen|展览
+die Sprache|Sprachen|语言
+das Spiel|Spiele|游戏
+der Urlaub|Urlaube|假期
+das Blei||铅
 die Karte|Karten|卡片；票；地图
 die Post||邮政；邮局
 die Heizung|Heizungen|供暖；暖气设备
@@ -60,7 +81,12 @@ die Hochzeit|Hochzeiten|婚礼
 die Leitzahl|Leitzahlen|识别码；引导编号
 '''
 # Special bound elements/adjectives and contextual senses; POS labels are explicit.
-other='''zentral|形容词|中央的；集中的（作状语：集中地）
+other='''Pinn-|构词成分|钉住；固定
+neu|形容词|新的
+Groß-|构词成分|大的
+Studien-|构词成分|大学学习
+Tanz|名词构词成分|舞蹈
+zentral|形容词|中央的；集中的（作状语：集中地）
 hoch|形容词|高的
 vorder-|形容词词干|前面的
 rück-|构词成分|后方；背面
@@ -453,6 +479,26 @@ zurückrufen|zurück rufen
 '''
 terms['fangen']={'display':'fangen','posZh':'动词','zh':'抓住；捕捉'}
 terms['wenden']={'display':'wenden','posZh':'动词','zh':'转向；翻转'}
+# New L10 entries, explicit curated decompositions.
+raw += """\nNachttisch|Nacht Tisch
+Zeitschrift|Zeit Schrift
+Pinnwand|Pinn=Pinn- Wand
+Hosentasche|Hosen=Hose Tasche
+Küchenschrank|Küchen=Küche Schrank
+Abteilungsleiter|Abteilung +s Leiter
+Arbeitsessen|Arbeit +s Essen
+Stadtrundfahrt|Stadt Rundfahrt
+Großbetrieb|Groß=Groß- Betrieb
+Sprachspiel|Sprach=Sprache Spiel
+Skischuh|Ski Schuh
+Computerclub|Computer club=Club
+Studienplatz|Studien=Studien- platz=Platz
+Tanzparty|Tanz party=Party
+Kunstausstellung|Kunst ausstellung=Ausstellung
+Neujahr|Neu=neu Jahr
+Schiurlaub machen|Schi=Schi Urlaub|复合词 Schiurlaub（滑雪假期）。
+"""
+particles += "\nzusammenbleiben|zusammen bleiben\n"
 # Rule: no automatic token finding. A row must match at least one source card,
 # and its exact case-folded surface concatenation must match the lexical target.
 annotations={}
@@ -462,7 +508,7 @@ for c in cards:
  bykey[key].append(c)
 for kind,rows in [('compound',raw),('particle',particles)]:
  for line in rows.strip().splitlines():
-  if line.startswith('#'):continue
+  if not line.strip() or line.startswith('#'):continue
   target,tokens,*note=line.split('|')
   parts=[]
   for token in tokens.split():
