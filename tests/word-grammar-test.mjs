@@ -28,8 +28,8 @@ test('noun plural shown together with the revealed noun; no false claims for spe
  assert.equal(nounLabel(custom,null,false).text,'Talerie');
  assert.equal(nounLabel(custom,null,true).text,'die Talerie（复数未录入）');
 });
-test('all 655 nouns: display from recorded lemma, no article leak on mixed/all filters',()=>{
- const nouns=cards.filter(c=>c.pos==='noun');assert.equal(nouns.length,655);
+test('all 706 nouns: display from recorded lemma, no article leak on mixed/all filters',()=>{
+ const nouns=cards.filter(c=>c.pos==='noun');assert.equal(nouns.length,706);
  for(const c of nouns){
   assert.equal(nounLabel(c,null,false).text,c.lemma,c.id);
   assert.ok(nounLabel(c,null,true).text.startsWith(c.display),c.id);
@@ -69,8 +69,8 @@ test('present forms: regular, sibilants, epenthesis, stem change, modal and sepa
  assert.deepEqual(t.rows.map(r=>r.highlight?r.text.slice(...r.highlight):null),[null,'ä','ä',null,null,null]);
  assert.ok(presentTable(get('lernen'),cards).rows.every(r=>!r.highlight));
 });
-test('all 179 textbook verbs have a six-person table matching the captured third person; no guess for an unknown custom verb',()=>{
- const verbs=cards.filter(c=>c.pos==='verb');assert.equal(verbs.length,179);
+test('all 193 textbook verbs have a six-person table matching the captured third person; no guess for an unknown custom verb',()=>{
+ const verbs=cards.filter(c=>c.pos==='verb');assert.equal(verbs.length,193);
  for(const c of verbs){
   const t=presentTable(c,cards);assert.ok(t,c.id);
   assert.equal(t.rows.length,6,c.display);assert.ok(t.rows.every(r=>r.text),c.display);
