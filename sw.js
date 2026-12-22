@@ -3,7 +3,7 @@ const prefix='deutsch-lernen:lektion8:';
 const version=prefix+'v15-perfekt-icons';
 const checks={
  "index.html": "76539587613186e76dff421e57df4b4effd4b4f081aff02605a4da437c2c7c93",
- "audio-index.js?v=15": "90e7769932e90806d7d813cf38002d512f069a071e7b028a2aea6236dbbdd089",
+ "audio-index.js?v=15": "200c8eb07d38b40ed360f5c98f98951af2f802459c65a47eef5cb29e9a3cb0ad",
  "speech.js?v=15": "1a30f9042de9b51e16160c7bcb92b6d8d9dbc745d3853dfa52837a9504314ed9",
  "release.js?v=15": "8ae46dc6b6ae5d9fa4fa4d9467455d6869621c430c5c086941a853fd4c1a4f52",
  "sync.js?v=15": "be2a3fce00a382e4d87030edb390a4f4f505b257b829f4269c7b98a677afcbd7",

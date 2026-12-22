@@ -1,5 +1,5 @@
 {
-  "cards": 1293,
+  "cards": 1396,
   "example_cards": 60,
   "listening_questions": 17,
   "previews": {
@@ -39,12 +39,12 @@
       1.707
     ]
   },
-  "unique_texts": 1364,
-  "unique_mp3": 1364,
-  "total_bytes": 7752870,
+  "unique_texts": 1467,
+  "unique_mp3": 1467,
+  "total_bytes": 8359960,
   "voice": "de_DE-thorsten-high",
   "model_sha256": "9df1c43c61149ef9b39e618e2b861fbe41e1fcea9390b2dac62e8761573ea4f1",
-  "index_sha256": "90e7769932e90806d7d813cf38002d512f069a071e7b028a2aea6236dbbdd089",
-  "source_words_sha256": "6e7736261a51b596a8c3bfb82c29ec7d2a153d32efc2af663e71a66ec2a7c692",
-  "source_course_sha256": "48c2815ca36ec4a63dd216a6ca4c972a9496ef289b19b7967c10e635c5f69179"
+  "index_sha256": "200c8eb07d38b40ed360f5c98f98951af2f802459c65a47eef5cb29e9a3cb0ad",
+  "source_words_sha256": "5b5835607a18c8ec47ae16c351ab462ef915a062cf74d0c7f102d565a49c9ecc",
+  "source_course_sha256": "f4e18e752b3ba80e31275bb4c6c422aa0224e3cf400f57195b2035460a854872"
 }
