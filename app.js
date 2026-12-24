@@ -262,6 +262,10 @@ function renderQuiz(){
  const q=currentQ();if(!q){renderHome();showPage('home');return;}
  if(lastRenderedId!==q.id){resetQuestion();lastRenderedId=q.id;}
  summaryMode=false;window.deutschSync?.onQuestion(q);
+ const favorite=$('favoriteQuestion');
+ favorite.hidden=!window.DLFavorites;
+ favorite.dataset.favorite=q.id;
+ window.DLFavorites?.paint(favorite);
  const submitted=isSubmitted(q),a=submitted?state.answers[q.id]:draft;
  $('quizSection').textContent=activeTitle;$('quizSub').textContent=unitLabel(q)+' · '+q.point;$('quizCount').textContent=(state.currentIndex+1)+' / '+activeList.length;$('quizProgress').style.width=((state.currentIndex+1)/activeList.length*100)+'%';
  $('questionTopic').textContent=q.legacy?'历史题库':({1:'基础',2:'应用',3:'综合'}[q.difficulty]||'练习')+' · '+({single_choice:'选择题',listening_choice:'听力',diagram_choice:'图例选择',diagram_place:'空间互动',clock_choice:'读钟',clock_set:'拨钟',short_fill:'填空',sentence_order:'语序',translation_self_review:'翻译'}[q.type])+(q.practice?' · 复练':'');
@@ -277,6 +281,7 @@ $('retryQuestion').onclick=()=>{const q=currentQ();if(!q||!isSubmitted(q))return
 $('prevQuestion').onclick=()=>jump(state.currentIndex-1);
 $('nextQuestion').onclick=()=>{if(summaryMode)return;if(state.currentIndex<activeList.length-1)jump(state.currentIndex+1);else showSummary();};
 function showSummary(){
+ $('favoriteQuestion').hidden=true;
  resetQuestion();summaryMode=true;const list=activeList.map(qById).filter(Boolean),c=counts(list);
  $('quizSection').textContent=activeTitle;$('quizSub').textContent='练习结果';$('questionTopic').textContent='本组练习';$('questionStem').textContent='完成 '+c.done+' / '+c.total+' 道题';
  $('questionCn').hidden=false;$('questionCn').textContent='答对 '+c.correct+' 道 · 正确率 '+c.rate+(c.self?' · 自评 '+c.self+' 道':'');
@@ -287,9 +292,10 @@ function showSummary(){
  navMarkup();renderStats();
 }
 function reviewItem(q){
- const a=state.answers[q.id],g=grade(q,a);return '<details class="review-item" data-review-item="'+esc(q.id)+'" data-answer="'+esc(JSON.stringify(a))+'"><summary><div class="tiny">'+esc(unitLabel(q)+' · '+q.point)+'</div><span>'+esc(q.stem)+'</span> <span class="review-result '+(g===true?'good':g===false?'bad':'neutral')+'">'+(g===true?'答对':g===false?'答错':'自评')+'</span></summary><div class="review-body"><div data-review-translation></div><div data-review-visual></div><div data-review-feedback></div><div class="actions"><button class="btn" data-review-q="'+esc(q.id)+'">回到这道题</button><button class="btn primary" data-redo-q="'+esc(q.id)+'">重新作答</button></div></div></details>';
+ const a=state.answers[q.id],g=grade(q,a);return '<details class="review-item" data-review-item="'+esc(q.id)+'" data-answer="'+esc(JSON.stringify(a))+'"><summary><div class="tiny">'+esc(unitLabel(q)+' · '+q.point)+'</div><span>'+esc(q.stem)+'</span> <span class="review-result '+(g===true?'good':g===false?'bad':'neutral')+'">'+(g===true?'答对':g===false?'答错':'自评')+'</span></summary><div class="review-body">'+(window.DLFavorites?'<div class="review-tools"><button type="button" class="favorite-btn" data-favorite="'+esc(q.id)+'">收藏</button></div>':'')+'<div data-review-translation></div><div data-review-visual></div><div data-review-feedback></div><div class="actions"><button class="btn" data-review-q="'+esc(q.id)+'">回到这道题</button><button class="btn primary" data-redo-q="'+esc(q.id)+'">重新作答</button></div></div></details>';
 }
 function bindReviewButtons(host){
+ host.querySelectorAll('[data-favorite]').forEach(b=>window.DLFavorites?.paint(b));
  host.querySelectorAll('[data-review-item]').forEach(d=>{
   const q=qById(d.dataset.reviewItem);const hydrate=()=>{if(!d.open||d.dataset.ready)return;d.dataset.ready='1';fillTranslation(d.querySelector('[data-review-translation]'),q.cn);renderVisual(q,state.answers[q.id],true,d.querySelector('[data-review-visual]'),false);const fb=d.querySelector('[data-review-feedback]');fb.innerHTML=feedbackMarkup(q,state.answers[q.id]);bindFeedback(fb,q);};
   if(!d.dataset.bound){d.dataset.bound='1';d.addEventListener('toggle',hydrate);}hydrate();
