@@ -243,6 +243,20 @@ header .sub{color:#526571;max-width:80%}
   <div id="vView"><p>正在打开词库…</p><button class="btn" onclick="location.reload()">重新加载</button></div>
   <dialog id="vDialog" aria-labelledby="vTitle"></dialog>
 </section>
+<dialog id="practiceSettings" aria-labelledby="practiceTitle">
+ <div class="memory-row"><h2 id="practiceTitle">练习设置</h2><button type="button" class="btn" id="closePracticeSettings">完成</button></div>
+ <label class="memory-row memory-pref"><span>练习前显示知识点总览</span><input type="checkbox" role="switch" id="overviewToggle" checked></label>
+ <span role="status" id="prefStatus" class="tiny"></span>
+</dialog>
+<section id="overviewPage" aria-labelledby="overviewTitle" hidden>
+ <div class="memory-row memory-tools"><button class="back" id="overviewBack"></button><button class="btn" data-practice-settings>练习设置</button></div>
+ <div class="card memory-sheet">
+  <div class="memory-row"><span id="overviewLabel" class="qtopic"></span><span class="tiny" id="overviewCount"></span></div>
+  <h2 id="overviewTitle" tabindex="-1"></h2>
+  <div id="overviewContent"></div>
+ </div>
+ <div class="memory-actions"><button class="btn primary" id="overviewStart">开始答题 →</button><button class="btn primary" id="overviewFinish" hidden>返回课程目录</button></div>
+</section>
 <section id="homePage">
 <dialog id="installGuide" aria-labelledby="installHeading">
 <div class="install-head"><img width="44" height="44" src="./icon-192.png?v=5" alt=""><strong id="installHeading">安装「德语学习」</strong></div>
@@ -254,9 +268,9 @@ header .sub{color:#526571;max-width:80%}
 
 <div class="stats"><div class="stat"><strong id="statAnswered">0</strong><span>已作答</span></div><div class="stat"><strong id="statCorrect">0</strong><span>答对</span></div><div class="stat"><strong id="statRate">—</strong><span>正确率</span></div></div>
 <div class="card">
- <button class="lesson-head" id="lessonToggle" aria-expanded="true" style="border:0;background:transparent;padding:0;width:100%;text-align:left;color:inherit">
+ <div class="memory-row course-heading"><button class="lesson-head" id="lessonToggle" aria-expanded="true" style="border:0;background:transparent;padding:0;width:100%;text-align:left;color:inherit">
   <span><span class="lesson-title">课程目录</span></span><span class="iconbtn" id="lessonArrow">收起⌃</span>
- </button>
+ </button><button class="btn" data-practice-settings>练习设置</button></div>
  <div class="lesson-body" id="lessonBody"><div class="section-grid" id="sectionGrid" style="display:block"></div></div>
 </div>
 <div style="margin:14px 0;display:flex;justify-content:center"><button type="button" class="btn" id="installTools"><img src="./icon-192.png?v=5" alt="">添加到桌面</button></div>
@@ -287,7 +301,7 @@ header .sub{color:#526571;max-width:80%}
 </details>
 <div id="recordFilter"></div><div id="recordList" class="review-list"></div></div></section>
 </main><footer>登录学习账户后自动同步。未登录时记录仅保存在当前设备。<div style="margin-top:8px"><button type="button" class="btn" id="checkUpdate">检查更新 · V15</button><p id="updateStatus" role="status" class="tiny"></p></div></footer>
-<script src="./course.js?v=15"></script><script src="./legacy.js?v=15"></script><script src="./legacy-diagram.js?v=15"></script><script src="./audio-index.js?v=15"></script><script src="./speech.js?v=15"></script><script src="./app.js?v=15"></script>
+<script src="./course.js?v=15"></script><script src="./legacy.js?v=15"></script><script src="./legacy-diagram.js?v=15"></script><script src="./audio-index.js?v=15"></script><script src="./speech.js?v=15"></script><script src="./app.js?v=15"></script><script src="./overview.js?v=16"></script>
 <script id="tools-script">
 $('installTools').onclick=()=>{
   $('installNow').hidden=!installRequest;
