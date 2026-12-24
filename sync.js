@@ -417,7 +417,7 @@
     const events=combined(history,pending(scope));
     if(!events.length){el('historyMessage').textContent='暂无可导出的历史记录。';return;}
     const blob=new Blob([JSON.stringify({format:'deutsch-lernen-attempts-v1',
-      lesson:'Vorkurs–Lektion 9 + 历史题库',complete:historyComplete,exported_at:new Date().toISOString(),records:events},null,2)],{type:'application/json'});
+      lesson:'Vorkurs–Lektion 10 + 历史题库',complete:historyComplete,exported_at:new Date().toISOString(),records:events},null,2)],{type:'application/json'});
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);
     a.download='Deutsch-Lernen-history-'+new Date().toISOString().slice(0,10)+'.json';
     document.body.append(a);a.click();a.remove();

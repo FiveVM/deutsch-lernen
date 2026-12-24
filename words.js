@@ -1,7 +1,7 @@
-import * as E from './vocab-engine.js?v=15';
-import * as Store from './word-store.js?v=15';
-import {studyFaces,nounLabel,presentTable} from './word-grammar.js?v=15';
-import {compoundAnnotations} from './compound-data.js?v=15';
+import * as E from './vocab-engine.js?v=16';
+import * as Store from './word-store.js?v=16';
+import {studyFaces,nounLabel,presentTable} from './word-grammar.js?v=16';
+import {compoundAnnotations} from './compound-data.js?v=16';
 
 const $=id=>document.getElementById(id);
 const root=$('wordsPage'),view=$('vView'),dialog=$('vDialog'),account=window.wordAccount;
@@ -104,7 +104,7 @@ async function sync(full=false){
 }
 async function loadWords(){
  if(base)return;
- if(!fetching)fetching=fetch('./words.json?v=15').then(async r=>{
+ if(!fetching)fetching=fetch('./words.json?v=16').then(async r=>{
    if(!r.ok)throw Error('missing');const data=await r.json();
    if(!Array.isArray(data)||!data.length)throw Error('invalid');
    base=data;

@@ -195,8 +195,8 @@ header .sub{color:#526571;max-width:80%}
 @media(prefers-reduced-motion:reduce){.section-card{transition:none}}
 
 #updateBanner{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;padding:10px 12px;background:#edf4ef;border:1px solid #c6dacf;border-radius:12px;font-size:13px}#updateBanner .btn{flex-shrink:0}
-</style><link rel="stylesheet" href="./app.css?v=15"><link rel="stylesheet" href="./words.css?v=15"></head><body>
-<header><div class="brand">Deutsch Lernen <span style="color:#7a9489;font-weight:500">/ 大学德语Ⅰ</span></div><div class="sub">Vorkurs · Lektion 1–10 · V15</div></header>
+</style><link rel="stylesheet" href="./app.css?v=16"><link rel="stylesheet" href="./words.css?v=16"></head><body>
+<header><div class="brand">Deutsch Lernen <span style="color:#7a9489;font-weight:500">/ 大学德语Ⅰ</span></div><div class="sub">Vorkurs · Lektion 1–10 · V16</div></header>
 <main>
 <div id="updateBanner" hidden><span id="updateMessage" role="status"></span><button type="button" id="applyUpdate" class="btn primary">刷新到新版</button></div>
 <div class="topbar"><nav class="navtabs" aria-label="主导航"><button class="tab active" aria-current="page" data-page="home">课程目录</button><button class="tab" data-page="words">背单词</button><button class="tab" data-page="wrong">复习中心</button><button class="tab" data-page="records">答题记录</button></nav><span class="badge" id="overall">进度 0 / 0</span></div>
@@ -223,7 +223,7 @@ header .sub{color:#526571;max-width:80%}
 </dialog>
 <dialog id="speechDialog" aria-labelledby="speechTitle">
  <div class="speech-head"><h2 id="speechTitle">德语发音设置</h2><button type="button" class="btn" id="speechClose">关闭</button></div>
- <p class="tiny">V15 · 背单词、例句及听力使用内置德国德语 MP3，无需安装手机语音包。</p>
+ <p class="tiny">V16 · 背单词、例句及听力使用内置德国德语 MP3，无需安装手机语音包。</p>
  <p id="speechState" role="status" class="speech-state"></p>
  <label for="speechRate">朗读语速</label>
  <select id="speechRate"><option value="0.65">0.65× · 很慢</option><option value="0.8">0.80× · 慢</option><option value="0.92">0.92× · 学习语速</option><option value="1">1.00× · 正常</option><option value="1.15">1.15× · 稍快</option></select>
@@ -231,7 +231,7 @@ header .sub{color:#526571;max-width:80%}
  <select id="speechSample"><option value="die">die</option><option value="der">der</option><option value="das">das</option><option value="die Katze">die Katze</option><option value="Guten Tag! Ich lerne Deutsch.">Guten Tag! Ich lerne Deutsch.</option><option value="Ich möchte einen Kaffee, bitte.">Ich möchte einen Kaffee, bitte.</option></select>
  <div class="speech-actions"><button type="button" class="btn primary" id="speechTest">▶ 试听</button> <a id="speechDirect" target="_blank" rel="noopener" hidden>直接打开音频</a></div>
  <p id="speechFeedback" class="tiny" role="status"></p>
- <div class="speech-actions"><button type="button" class="btn" id="checkUpdateSpeech">检查更新 · V15</button></div><p id="updateStatusSpeech" class="tiny" role="status"></p>
+ <div class="speech-actions"><button type="button" class="btn" id="checkUpdateSpeech">检查更新 · V16</button></div><p id="updateStatusSpeech" class="tiny" role="status"></p>
  <div class="speech-download"><button type="button" class="btn" id="speechDownload">下载全部离线音频</button>
   <progress id="speechProgress" hidden value="0" max="1"></progress><p id="speechCacheState" class="tiny" role="status"></p></div>
  <details class="speech-help"><summary>自添词语音</summary><p>新增词若已有同名内置音频，可直接使用；尚未收录的词，可在词卡详情添加自己的本机音频。</p>
@@ -311,8 +311,8 @@ header .sub{color:#526571;max-width:80%}
 <div id="historyRows"></div>
 </details>
 <div id="recordFilter"></div><div id="recordList" class="review-list"></div></div></section>
-</main><footer>登录学习账户后自动同步。未登录时记录仅保存在当前设备。<div style="margin-top:8px"><button type="button" class="btn" id="checkUpdate">检查更新 · V15</button><p id="updateStatus" role="status" class="tiny"></p></div></footer>
-<script src="./course.js?v=15"></script><script src="./legacy.js?v=15"></script><script src="./legacy-diagram.js?v=15"></script><script src="./audio-index.js?v=15"></script><script src="./speech.js?v=15"></script><script src="./app.js?v=15"></script><script src="./overview.js?v=16"></script>
+</main><footer>登录学习账户后自动同步。未登录时记录仅保存在当前设备。<div style="margin-top:8px"><button type="button" class="btn" id="checkUpdate">检查更新 · V16</button><p id="updateStatus" role="status" class="tiny"></p></div></footer>
+<script src="./course.js?v=16"></script><script src="./legacy.js?v=16"></script><script src="./legacy-diagram.js?v=16"></script><script src="./audio-index.js?v=16"></script><script src="./speech.js?v=16"></script><script src="./app.js?v=16"></script><script src="./overview.js?v=16"></script>
 <script id="tools-script">
 $('installTools').onclick=()=>{
   $('installNow').hidden=!installRequest;
@@ -332,4 +332,4 @@ $('installNow').onclick=async()=>{
     $('installAdvice').textContent='浏览器暂时无法弹出安装提示，请从浏览器菜单里选择安装。';
   }
 };
-</script><script src="./release.js?v=15"></script><script src="./favorites.js?v=16"></script><script src="./sync.js?v=15"></script><script type="module" src="./words.js?v=15"></script></body></html>
+</script><script src="./release.js?v=16"></script><script src="./favorites.js?v=16"></script><script src="./sync.js?v=16"></script><script type="module" src="./words.js?v=16"></script></body></html>
