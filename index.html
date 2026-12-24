@@ -201,13 +201,13 @@ header .sub{color:#526571;max-width:80%}
 <div id="updateBanner" hidden><span id="updateMessage" role="status"></span><button type="button" id="applyUpdate" class="btn primary">刷新到新版</button></div>
 <div class="topbar"><nav class="navtabs" aria-label="主导航"><button class="tab active" aria-current="page" data-page="home">课程目录</button><button class="tab" data-page="words">背单词</button><button class="tab" data-page="wrong">复习中心</button><button class="tab" data-page="records">答题记录</button></nav><span class="badge" id="overall">进度 0 / 0</span></div>
 <div class="sync-strip">
-  <div><strong id="syncAccount">本机练习</strong><span id="syncStatus" role="status">初始化学习记录…</span></div>
+  <div><strong id="syncAccount">本机练习</strong><span id="syncStatus" role="status">初始化学习记录…</span><span id="favoriteStatus" role="status" hidden></span></div>
   <button id="syncOpen" class="btn">登录并同步</button>
 </div>
 <dialog id="syncDialog" aria-labelledby="syncTitle">
   <div style="display:flex;align-items:center;justify-content:space-between"><h2 id="syncTitle">学习账户与同步</h2><button id="syncClose" class="btn">关闭</button></div>
   <div id="syncLogged" hidden><div id="vAccount" class="tiny" aria-live="polite"></div>
-    <p class="muted" id="syncEmail"></p><p id="syncPending" class="tiny"></p>
+    <p class="muted" id="syncEmail"></p><p id="syncPending" class="tiny"></p><p id="favoriteAccount" class="tiny"></p>
     <div class="actions"><button id="syncNow" class="btn primary">立即同步</button><button id="syncLogout" class="btn">退出账户</button></div>
     <p class="tiny">断网也能练习。待同步记录保留在当前设备，重新联网或登录时继续上传。</p>
   </div>
@@ -215,7 +215,7 @@ header .sub{color:#526571;max-width:80%}
     <p class="muted" style="font-size:13px">使用你在 Supabase 创建的学习账户。登录后进度会保存到个人账户，其他设备登录同一个账户即可同步。</p>
     <label for="loginEmail">邮箱</label><input id="loginEmail" type="email" autocomplete="username" required>
     <label for="loginPassword">学习账户密码</label><input id="loginPassword" type="password" autocomplete="current-password" required>
-    <label style="display:flex;align-items:start;gap:6px"><input id="mergeGuest" type="checkbox" checked>将此设备的本机答题、背词记录和自添词合并到账户</label>
+    <label style="display:flex;align-items:start;gap:6px"><input id="mergeGuest" type="checkbox" checked>将此设备的本机答题记录、收藏题目、背词记录和自添词合并到账户</label>
     <p class="tiny">旧版本仅保存每题最近答案，首次合并记录使用导入时间。密码不会保存在网页或代码仓库里。</p>
     <p id="loginStatus" role="status"></p>
     <button id="syncLogin" type="submit" class="btn primary" style="width:100%">登录并同步</button>
@@ -276,7 +276,7 @@ header .sub{color:#526571;max-width:80%}
 <div style="margin:14px 0;display:flex;justify-content:center"><button type="button" class="btn" id="installTools"><img src="./icon-192.png?v=5" alt="">添加到桌面</button></div>
 </section>
 <section id="sectionPage" hidden><button class="back" id="backHome">← 返回课程目录</button><div class="card"><div class="qtopic" id="sectionCn"></div><h2 class="view-title" id="sectionTitle"></h2><p class="muted" id="sectionDesc" style="font-size:13px"></p><div class="stats"><div class="stat"><strong id="sectionTotal">0</strong><span>题目数</span></div><div class="stat"><strong id="sectionDone">0</strong><span>已作答</span></div><div class="stat"><strong id="sectionAccuracy">—</strong><span>正确率</span></div></div><div class="topic-actions"><button class="btn primary" id="startSection">开始练习</button><button class="btn" id="openSectionRecord">练习记录</button></div></div><div class="topic-list" id="topicList"></div></section>
-<section id="quizPage" hidden><button class="back" id="backSection">← 返回知识点</button><div class="quiz-head"><div><div class="qtopic" id="quizSection"></div><div class="qnum" id="quizSub"></div></div><span class="badge" id="quizCount"></span></div><div class="progress"><span id="quizProgress" style="width:0%"></span></div><div class="quiz-layout"><aside class="card qnav"><h3>题目导航</h3><div class="qnav-grid" id="questionNav"></div><p class="tiny">绿色：答对　红色：答错　灰色：已自评　蓝框：当前题</p></aside><article class="card question-card"><div class="qtopic" id="questionTopic"></div><div class="stem" id="questionStem"></div><div class="cn" id="questionCn"></div><div id="diagramHost"></div><div class="options" id="optionList"></div><div class="feedback" id="feedback"></div><div class="actions"><button class="btn" id="prevQuestion" disabled>← 上一题</button><button class="btn" id="submitAnswer" disabled>提交答案</button><button class="btn" id="retryQuestion">重新作答</button><button class="btn primary" id="nextQuestion" disabled>下一题 →</button></div></article></div></section>
+<section id="quizPage" hidden><button class="back" id="backSection">← 返回知识点</button><div class="quiz-head"><div><div class="qtopic" id="quizSection"></div><div class="qnum" id="quizSub"></div></div><span class="badge" id="quizCount"></span></div><div class="progress"><span id="quizProgress" style="width:0%"></span></div><div class="quiz-layout"><aside class="card qnav"><h3>题目导航</h3><div class="qnav-grid" id="questionNav"></div><p class="tiny">绿色：答对　红色：答错　灰色：已自评　蓝框：当前题</p></aside><article class="card question-card"><div class="question-tools"><div class="qtopic" id="questionTopic"></div><button id="favoriteQuestion" type="button" class="favorite-btn" hidden>收藏</button></div><div class="stem" id="questionStem"></div><div class="cn" id="questionCn"></div><div id="diagramHost"></div><div class="options" id="optionList"></div><div class="feedback" id="feedback"></div><div class="actions"><button class="btn" id="prevQuestion" disabled>← 上一题</button><button class="btn" id="submitAnswer" disabled>提交答案</button><button class="btn" id="retryQuestion">重新作答</button><button class="btn primary" id="nextQuestion" disabled>下一题 →</button></div></article></div></section>
 <section id="wrongPage" hidden><div class="card"><h2 class="view-title">错题本</h2><p class="muted" style="font-size:13px">重新答对后自动移出错题本。</p><div id="wrongFilter"></div><div id="wrongList" class="review-list"></div></div></section>
 <section id="recordsPage" hidden><div class="card"><h2 class="view-title">答题记录</h2><p class="muted" style="font-size:13px">显示最近一次作答及解析。</p><details class="transfer">
 <summary>导出 / 导入进度</summary>
@@ -321,4 +321,4 @@ $('installNow').onclick=async()=>{
     $('installAdvice').textContent='浏览器暂时无法弹出安装提示，请从浏览器菜单里选择安装。';
   }
 };
-</script><script src="./release.js?v=15"></script><script src='./sync.js?v=15'></script><script type="module" src="./words.js?v=15"></script></body></html>
+</script><script src="./release.js?v=15"></script><script src="./favorites.js?v=16"></script><script src="./sync.js?v=15"></script><script type="module" src="./words.js?v=15"></script></body></html>
