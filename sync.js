@@ -163,6 +163,7 @@
     historyComplete=false; lastSync=null;
     reconcile(combined(history,pending(scope)));
     renderHome();showPage(location.hash==='#words'?'words':'home');refreshUI();
+    favorites?.account();favorites?.schedule();
   }
   function seedLegacy(uid){
     // Old versions only stored the latest choice. Use import time, not fabricated historical time.
@@ -234,6 +235,9 @@
       catch(second){if(second.status===401)needsLogin=true;throw second;}
     }
   }
+  const favorites=window.DLFavorites=window.createQuestionFavorites?.({
+    scope:()=>scope,request:authRequest,withLock,sessionKey:SESSION
+  });
   function syncMessage(error){
     if(needsLogin||[400,401].includes(error.status)&&error.code==='session_changed')
       return '登录已失效，请重新登录。待同步记录仍在本机。';
@@ -351,7 +355,7 @@
 
   el('syncOpen').onclick=()=>el('syncDialog').showModal();
   el('syncClose').onclick=()=>el('syncDialog').close();
-  el('syncNow').onclick=()=>{window.vocab?.sync(true);return doSync()};
+  el('syncNow').onclick=()=>{window.vocab?.sync(true);return Promise.all([doSync(),favorites?.sync()]);};
   el('syncLoginForm').onsubmit=async event=>{
     event.preventDefault();
     if(authBusy||busy)return;
@@ -373,7 +377,9 @@
         // Preserve the pre-upgrade guest snapshot even after migration.
         put(PREFIX+'migrated-guest:'+uid,read(LEGACY_STORAGE_KEY,null));
       }
+      const finishFavorites=migrate?favorites?.migrate(uid):null;
       setSession(data);
+      finishFavorites?.();
       if(migrate&&guestRows.length){
         localStorage.removeItem(LEGACY_STORAGE_KEY);
         for(const row of guestRows)localStorage.removeItem(pendingPrefix(GUEST)+row.id);
