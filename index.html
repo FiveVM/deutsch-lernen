@@ -199,7 +199,7 @@ header .sub{color:#526571;max-width:80%}
 <header><div class="brand">Deutsch Lernen <span style="color:#7a9489;font-weight:500">/ 大学德语Ⅰ</span></div><div class="sub">Vorkurs · Lektion 1–10 · V15</div></header>
 <main>
 <div id="updateBanner" hidden><span id="updateMessage" role="status"></span><button type="button" id="applyUpdate" class="btn primary">刷新到新版</button></div>
-<div class="topbar"><div class="navtabs"><button class="tab active" data-page="home">课程目录</button><button class="tab" data-page="words">背单词</button><button class="tab" data-page="wrong">错题本</button><button class="tab" data-page="records">答题记录</button></div><span class="badge" id="overall">进度 0 / 0</span></div>
+<div class="topbar"><nav class="navtabs" aria-label="主导航"><button class="tab active" aria-current="page" data-page="home">课程目录</button><button class="tab" data-page="words">背单词</button><button class="tab" data-page="wrong">复习中心</button><button class="tab" data-page="records">答题记录</button></nav><span class="badge" id="overall">进度 0 / 0</span></div>
 <div class="sync-strip">
   <div><strong id="syncAccount">本机练习</strong><span id="syncStatus" role="status">初始化学习记录…</span></div>
   <button id="syncOpen" class="btn">登录并同步</button>
@@ -255,16 +255,16 @@ header .sub{color:#526571;max-width:80%}
 <div class="stats"><div class="stat"><strong id="statAnswered">0</strong><span>已作答</span></div><div class="stat"><strong id="statCorrect">0</strong><span>答对</span></div><div class="stat"><strong id="statRate">—</strong><span>正确率</span></div></div>
 <div class="card">
  <button class="lesson-head" id="lessonToggle" aria-expanded="true" style="border:0;background:transparent;padding:0;width:100%;text-align:left;color:inherit">
-  <span><span class="lesson-title">课程目录</span><span class="lesson-desc" style="display:block">按单元与知识点复习 · 词汇默写独立进行</span></span><span class="iconbtn" id="lessonArrow">收起⌃</span>
+  <span><span class="lesson-title">课程目录</span></span><span class="iconbtn" id="lessonArrow">收起⌃</span>
  </button>
  <div class="lesson-body" id="lessonBody"><div class="section-grid" id="sectionGrid" style="display:block"></div></div>
 </div>
 <div style="margin:14px 0;display:flex;justify-content:center"><button type="button" class="btn" id="installTools"><img src="./icon-192.png?v=5" alt="">添加到桌面</button></div>
 </section>
-<section id="sectionPage" hidden><button class="back" id="backHome">← 返回课程目录</button><div class="card"><div class="qtopic" id="sectionCn"></div><h2 class="view-title" id="sectionTitle"></h2><p class="muted" id="sectionDesc" style="font-size:13px"></p><div class="stats"><div class="stat"><strong id="sectionTotal">0</strong><span>本区题目</span></div><div class="stat"><strong id="sectionDone">0</strong><span>已作答</span></div><div class="stat"><strong id="sectionAccuracy">—</strong><span>正确率</span></div></div><div class="topic-actions"><button class="btn primary" id="startSection">开始本区全部练习</button><button class="btn" id="openSectionRecord">查看本区记录</button></div></div><div class="topic-list" id="topicList"></div></section>
+<section id="sectionPage" hidden><button class="back" id="backHome">← 返回课程目录</button><div class="card"><div class="qtopic" id="sectionCn"></div><h2 class="view-title" id="sectionTitle"></h2><p class="muted" id="sectionDesc" style="font-size:13px"></p><div class="stats"><div class="stat"><strong id="sectionTotal">0</strong><span>题目数</span></div><div class="stat"><strong id="sectionDone">0</strong><span>已作答</span></div><div class="stat"><strong id="sectionAccuracy">—</strong><span>正确率</span></div></div><div class="topic-actions"><button class="btn primary" id="startSection">开始练习</button><button class="btn" id="openSectionRecord">练习记录</button></div></div><div class="topic-list" id="topicList"></div></section>
 <section id="quizPage" hidden><button class="back" id="backSection">← 返回知识点</button><div class="quiz-head"><div><div class="qtopic" id="quizSection"></div><div class="qnum" id="quizSub"></div></div><span class="badge" id="quizCount"></span></div><div class="progress"><span id="quizProgress" style="width:0%"></span></div><div class="quiz-layout"><aside class="card qnav"><h3>题目导航</h3><div class="qnav-grid" id="questionNav"></div><p class="tiny">绿色：答对　红色：答错　灰色：已自评　蓝框：当前题</p></aside><article class="card question-card"><div class="qtopic" id="questionTopic"></div><div class="stem" id="questionStem"></div><div class="cn" id="questionCn"></div><div id="diagramHost"></div><div class="options" id="optionList"></div><div class="feedback" id="feedback"></div><div class="actions"><button class="btn" id="prevQuestion" disabled>← 上一题</button><button class="btn" id="submitAnswer" disabled>提交答案</button><button class="btn" id="retryQuestion">重新作答</button><button class="btn primary" id="nextQuestion" disabled>下一题 →</button></div></article></div></section>
-<section id="wrongPage" hidden><div class="card"><h2 class="view-title">错题本</h2><p class="muted" style="font-size:13px">收录当前答错的题目。重新答对后，错题会自动从这里移除。可反复展开查看全部选项解析。</p><div id="wrongFilter"></div><div id="wrongList" class="review-list"></div></div></section>
-<section id="recordsPage" hidden><div class="card"><h2 class="view-title">答题记录</h2><p class="muted" style="font-size:13px">每题显示最近一次提交的答案与逐项解析。可以直接回到任意题目重新作答。</p><details class="transfer">
+<section id="wrongPage" hidden><div class="card"><h2 class="view-title">错题本</h2><p class="muted" style="font-size:13px">重新答对后自动移出错题本。</p><div id="wrongFilter"></div><div id="wrongList" class="review-list"></div></div></section>
+<section id="recordsPage" hidden><div class="card"><h2 class="view-title">答题记录</h2><p class="muted" style="font-size:13px">显示最近一次作答及解析。</p><details class="transfer">
 <summary>导出 / 导入进度</summary>
 <p>导出新版及历史题库的最近作答。文件仅保存在你的设备上。换设备后可导入，已有答案优先保留。</p>
 <div class="topic-actions"><button class="btn" id="exportAnswers">导出进度</button><button class="btn" id="importAnswers">导入进度</button><input type="file" id="answerFile" accept=".json,application/json" hidden></div>
