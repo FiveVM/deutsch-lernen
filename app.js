@@ -91,17 +91,22 @@ function renderStats(){const c=counts(NEW);$('statAnswered').textContent=c.done;
 let activeList=[],activeTitle='',draft=null,lastRenderedId=null,revealed=false,summaryMode=false,unwatchAudio=null,recordScope='all',wrongScope='all',recordSubset=null;
 function stopAudio(){window.DLGermanSpeech?.stop('quiz');unwatchAudio?.();unwatchAudio=null;}
 function showPage(name){
+ if(name!=='overview')window.DLOverview?.clear();
  if(name!=='quiz'){resetQuestion();state.retrying={};}
  if(name!=='words'&&location.hash==='#words')history.replaceState(null,'',location.pathname+location.search);
  document.body.classList.toggle('word-view',name==='words');
- ['home','section','quiz','wrong','records','words'].forEach(x=>$(x+'Page').hidden=x!==name);
- document.querySelectorAll('.navtabs .tab').forEach(t=>{const active=t.dataset.page===(['section','quiz'].includes(name)?'home':name);t.classList.toggle('active',active);if(active)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current');});
+ ['home','section','quiz','wrong','records','words','overview'].forEach(x=>$(x+'Page').hidden=x!==name);
+ document.querySelectorAll('.navtabs .tab').forEach(t=>{const active=t.dataset.page===(['section','quiz','overview'].includes(name)?'home':name);t.classList.toggle('active',active);if(active)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current');});
  window.vocab?.navigate(name==='words');
  window.scrollTo({top:0,behavior:'auto'});
 }
 const sectionIcons={"V":{"1–2":"dialogue","3":"people","4":"headphones","5–6":"dialogue"},"L1":{"G1":"people","G2":"verb","G3":"imperative","G4":"article","W1–2":"letters"},"L2":{"G1":"verb","G2":"people","G3":"question","G4":"link","W1–2":"dialogue"},"L3":{"G1":"verb","G2":"article","G3":"direction","G4":"location","W1":"clock","W2":"calendar","W3":"calendar"},"L4":{"G1":"syntax","G1/课文":"network","G2":"layers","G3":"question","W1–2":"letters"},"L5":{"G1":"modal","G2":"akk","G3":"people","G4":"negation","W1":"number","W2–3":"shopping"},"L6":{"G1":"modal","G2":"people","G3":"split","W1":"blocks","W3/T":"dialogue"},"L7":{"G1":"people","G2":"link","G3":"article","G4":"dat","G5":"syntax","W1–2/T":"dialogue","课堂补充":"indefinite"},"L8":{"G1":"location","G2":"dat","G3":"akk","G4":"syntax","T":"text","T/课堂":"link","T/课文":"clock","W1":"nominal","W3":"declension"},"L9":{"G1":"dual","G2":"modal","G3":"indefinite","T2":"translation","T3":"text","W1–2/T":"link","课堂补充":"clipboard"},"L10":{"G1":"history","G2":"shuffle","G3":"puzzle","G4":"split","G5":"blocks","G6":"verb","Ü4":"target"},"archive":{"vocab":"link","akk":"akk","dat":"dat","wechsel":"dual","verbs":"direction","bookpractice":"text","classnotes":"clipboard"}};
 const sectionIcon=s=>sectionIcons[s.unit]?.[s.legacy?s.id:s.code]||"layers";
 function sectionLabel(s){return (s.legacy?'旧版 · ':s.code+' · ')+s.name;}
+function beginPractice(list,title,scope){
+ if(window.DLOverview)return window.DLOverview.open(list,title,scope);
+ startQuiz(list,title);
+}
 function renderHome(){
  renderStats();$('lessonBody').hidden=state.lessonOpen===false;$('lessonArrow').textContent=state.lessonOpen===false?'展开⌄':'收起⌃';$('lessonToggle').setAttribute('aria-expanded',String(state.lessonOpen!==false));
  const root=$('sectionGrid');state.unitOpen||={};
@@ -109,11 +114,12 @@ function renderHome(){
    const list=unitQuestions(u.id),c=counts(list),sections=SECTIONS.filter(s=>s.unit===u.id);
    const open=state.unitOpen[u.id]??(i===0);
    const cards=sections.map(s=>{const l=secQuestions(s.id),x=counts(l),points=new Set(l.map(q=>q.point)).size;return '<button class="section-card" data-icon="'+sectionIcon(s)+'" data-section="'+esc(s.id)+'"><div class="section-name">'+esc(sectionLabel(s))+'</div><div class="section-cn">'+esc(s.legacy?s.cn||'历史练习':l[0]?.point||'')+'</div><div class="mini-progress"><span style="width:'+Math.round(x.done/Math.max(x.total,1)*100)+'%"></span></div><div class="section-meta"><span>'+l.length+' 道题 · '+points+' 个知识点</span><span>'+x.done+'/'+x.total+' 已答</span></div></button>';}).join('');
-   return '<details class="course-unit" data-unit="'+u.id+'" '+(open?'open':'')+'><summary><span><strong>'+esc(unitNames[u.id])+'</strong><small>'+esc(u.title)+'</small></span><span class="unit-count">'+c.done+'/'+c.total+'<span class="unit-chevron">⌄</span></span></summary><div class="unit-content"><div class="unit-actions"><button class="btn" data-unit-start="'+u.id+'">开始练习</button></div><div class="section-grid">'+cards+'</div></div></details>';
+   return '<details class="course-unit" data-unit="'+u.id+'" '+(open?'open':'')+'><summary><span><strong>'+esc(unitNames[u.id])+'</strong><small>'+esc(u.title)+'</small></span><span class="unit-count">'+c.done+'/'+c.total+'<span class="unit-chevron">⌄</span></span></summary><div class="unit-content"><div class="unit-actions">'+(u.id==='L10'?'<button class="btn" data-extra-overview>固定搭配与过去时</button>':'')+'<button class="btn" data-unit-start="'+u.id+'">开始练习</button></div><div class="section-grid">'+cards+'</div></div></details>';
  }).join('');
  root.querySelectorAll('[data-unit]').forEach(d=>d.addEventListener('toggle',()=>{state.unitOpen[d.dataset.unit]=d.open;save();}));
  root.querySelectorAll('[data-section]').forEach(b=>b.onclick=()=>openSection(b.dataset.section));
- root.querySelectorAll('[data-unit-start]').forEach(b=>b.onclick=()=>{const list=unitQuestions(b.dataset.unit).sort((a,b)=>(a.difficulty||2)-(b.difficulty||2));if(list.length){state.currentSection=list[0].sectionId;startQuiz(list,unitNames[b.dataset.unit]+' · 练习');}});
+ root.querySelectorAll('[data-extra-overview]').forEach(b=>b.onclick=()=>window.DLOverview?.open([], '', 'extra'));
+ root.querySelectorAll('[data-unit-start]').forEach(b=>b.onclick=()=>{const list=unitQuestions(b.dataset.unitStart).sort((a,b)=>(a.difficulty||2)-(b.difficulty||2));if(list.length){state.currentSection=list[0].sectionId;beginPractice(list,unitNames[b.dataset.unitStart]+' · 练习','unit');}});
 }
 function openSection(id){
  const s=getSection(id);if(!s){renderHome();showPage('home');return;}
@@ -126,7 +132,7 @@ function openSection(id){
  const g=[...groups.values()];
  $('topicList').innerHTML=g.map((l,i)=>{const n=counts(l);return '<div class="topic"><button class="topic-toggle" data-topic="'+i+'"><strong>'+esc(l[0].point)+'</strong><span class="tiny">'+n.done+'/'+n.total+'　⌄</span></button><div class="topic-content" hidden><div class="topic-actions"><button class="btn primary" data-start-topic="'+i+'">开始练习</button><button class="btn" data-review-topic="'+i+'">练习记录</button></div></div></div>';}).join('');
  $('topicList').querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>{const body=b.nextElementSibling;body.hidden=!body.hidden;b.setAttribute('aria-expanded',String(!body.hidden));});
- $('topicList').querySelectorAll('[data-start-topic]').forEach(b=>b.onclick=()=>startQuiz(g[+b.dataset.startTopic],g[+b.dataset.startTopic][0].point));
+ $('topicList').querySelectorAll('[data-start-topic]').forEach(b=>b.onclick=()=>beginPractice(g[+b.dataset.startTopic],g[+b.dataset.startTopic][0].point,'topic'));
  $('topicList').querySelectorAll('[data-review-topic]').forEach(b=>b.onclick=()=>renderRecords(g[+b.dataset.reviewTopic].map(q=>q.id)));
  showPage('section');
 }
@@ -299,7 +305,7 @@ function renderReviewList(host,list,empty){const old=new Map([...host.querySelec
 $('lessonToggle').onclick=()=>{state.lessonOpen=state.lessonOpen===false;save();renderHome();};
 $('backHome').onclick=()=>{renderHome();showPage('home');};
 $('backSection').onclick=()=>{const q=currentQ();openSection(q?.sectionId||state.currentSection);};
-$('startSection').onclick=()=>{const s=getSection(state.currentSection);if(s)startQuiz(secQuestions(s.id),sectionLabel(s));};
+$('startSection').onclick=()=>{const s=getSection(state.currentSection);if(s)beginPractice(secQuestions(s.id),sectionLabel(s),'section');};
 $('openSectionRecord').onclick=()=>renderRecords(secQuestions(state.currentSection).map(q=>q.id));
 document.querySelectorAll('.tab[data-page]').forEach(b=>b.onclick=()=>{const name=b.dataset.page;if(name==='words'){if(location.hash!=='#words')history.pushState(null,'','#words');showPage('words');}else if(name==='home'){renderHome();showPage('home');}else if(name==='wrong'){renderWrong();showPage('wrong');}else{recordScope='all';recordSubset=null;renderRecords();}});
 function makeBackup(){return {format:'deutsch-lernen:course:2',savedAt:new Date().toISOString(),items:QUESTIONS.filter(hasAnswer).map(q=>({id:q.id,stem:q.stem,choice:state.answers[q.id],answer:answerLabel(q,state.answers[q.id]),correct:grade(q,state.answers[q.id])}))};}
