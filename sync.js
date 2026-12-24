@@ -158,6 +158,9 @@
     state={...freshState(),...(loaded?.answers?loaded:{})};
     state.selected=null;state.retrying={};
     resetQuestion(); activeList=[]; activeTitle=''; recordSubset=null; recordScope='all'; wrongScope='all';
+    reviewTab='wrong';favoriteScope='all';
+    el('wrongList').replaceChildren();el('recordList').replaceChildren();
+    el('reviewRetry').onclick=null;
     history=read(cacheKey(uid),[]);
     if(!Array.isArray(history))history=[];
     historyComplete=false; lastSync=null;

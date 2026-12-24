@@ -156,3 +156,24 @@
 .favorite-btn[aria-pressed=true]::before{content:'★'}
 #favoriteStatus{display:block;color:#885632;font-size:12px}
 #favoriteAccount{color:var(--blue)}
+
+.review-switch{display:inline-flex;gap:3px;padding:4px;border-radius:15px;background:#edf2f5}
+.review-switch button{flex:1;min-height:42px;white-space:nowrap;padding:7px 20px;border-radius:11px;font-size:15px;font-weight:600;color:#566976;background:transparent;border:1px solid transparent}
+.review-switch button[aria-pressed=true]{color:#345b70;background:#fff;border-color:#d5e1e8;box-shadow:0 1px 3px #344f6412}
+.review-bar{display:flex;gap:12px;align-items:center;margin:18px 0 4px;flex-wrap:wrap}
+.review-bar select{min-width:146px;padding:9px 12px;font:inherit;font-size:14px;min-height:44px;border:1px solid var(--line);color:var(--ink);background:#fff;border-radius:12px}
+.review-bar .btn{margin-left:auto;min-height:44px;font-size:14px;min-width:136px}
+.review-list{grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+.review-result{white-space:nowrap}
+@media(max-width:540px){
+ .review-switch{display:flex}
+ .review-switch button{padding:6px 8px}
+ .review-bar{gap:8px;margin-top:12px;display:grid;grid-template-columns:minmax(0,1fr) auto}
+ .review-bar select{min-width:0;width:100%}
+ .review-bar .btn{width:100%;grid-column:1/-1}
+}
+.review-item>summary{position:relative;list-style:none;padding-right:23px;min-height:44px;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.review-item>summary::-webkit-details-marker{display:none}
+.review-item>summary::after{content:"";position:absolute;right:5px;top:calc(50% - 6px);width:7px;height:7px;border-right:2px solid #6e8591;border-bottom:2px solid #6e8591;transform:rotate(45deg)}
+.review-item[open]>summary::after{transform:rotate(225deg);top:calc(50% - 2px)}
+.review-item>summary .tiny{font-weight:400;margin-bottom:4px;line-height:1.5}

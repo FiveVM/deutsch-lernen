@@ -277,7 +277,18 @@ header .sub{color:#526571;max-width:80%}
 </section>
 <section id="sectionPage" hidden><button class="back" id="backHome">← 返回课程目录</button><div class="card"><div class="qtopic" id="sectionCn"></div><h2 class="view-title" id="sectionTitle"></h2><p class="muted" id="sectionDesc" style="font-size:13px"></p><div class="stats"><div class="stat"><strong id="sectionTotal">0</strong><span>题目数</span></div><div class="stat"><strong id="sectionDone">0</strong><span>已作答</span></div><div class="stat"><strong id="sectionAccuracy">—</strong><span>正确率</span></div></div><div class="topic-actions"><button class="btn primary" id="startSection">开始练习</button><button class="btn" id="openSectionRecord">练习记录</button></div></div><div class="topic-list" id="topicList"></div></section>
 <section id="quizPage" hidden><button class="back" id="backSection">← 返回知识点</button><div class="quiz-head"><div><div class="qtopic" id="quizSection"></div><div class="qnum" id="quizSub"></div></div><span class="badge" id="quizCount"></span></div><div class="progress"><span id="quizProgress" style="width:0%"></span></div><div class="quiz-layout"><aside class="card qnav"><h3>题目导航</h3><div class="qnav-grid" id="questionNav"></div><p class="tiny">绿色：答对　红色：答错　灰色：已自评　蓝框：当前题</p></aside><article class="card question-card"><div class="question-tools"><div class="qtopic" id="questionTopic"></div><button id="favoriteQuestion" type="button" class="favorite-btn" hidden>收藏</button></div><div class="stem" id="questionStem"></div><div class="cn" id="questionCn"></div><div id="diagramHost"></div><div class="options" id="optionList"></div><div class="feedback" id="feedback"></div><div class="actions"><button class="btn" id="prevQuestion" disabled>← 上一题</button><button class="btn" id="submitAnswer" disabled>提交答案</button><button class="btn" id="retryQuestion">重新作答</button><button class="btn primary" id="nextQuestion" disabled>下一题 →</button></div></article></div></section>
-<section id="wrongPage" hidden><div class="card"><h2 class="view-title">错题本</h2><p class="muted" style="font-size:13px">重新答对后自动移出错题本。</p><div id="wrongFilter"></div><div id="wrongList" class="review-list"></div></div></section>
+<section id="wrongPage" hidden><div class="card">
+ <div class="review-switch" role="group" aria-label="复习分类">
+  <button type="button" id="wrongTab" aria-pressed="true" aria-controls="wrongList">错题本</button>
+  <button type="button" id="savedTab" aria-pressed="false" aria-controls="wrongList">收藏题目</button>
+ </div>
+ <div class="review-bar">
+  <select id="wrongFilter" aria-label="按单元筛选"></select>
+  <span class="tiny" role="status" id="reviewCount"></span>
+  <button type="button" id="reviewRetry" class="btn primary" disabled>错题重做</button>
+ </div>
+ <div id="wrongList" class="review-list"></div>
+</div></section>
 <section id="recordsPage" hidden><div class="card"><h2 class="view-title">答题记录</h2><p class="muted" style="font-size:13px">显示最近一次作答及解析。</p><details class="transfer">
 <summary>导出 / 导入进度</summary>
 <p>导出新版及历史题库的最近作答。文件仅保存在你的设备上。换设备后可导入，已有答案优先保留。</p>

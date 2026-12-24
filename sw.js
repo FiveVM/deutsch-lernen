@@ -1,17 +1,17 @@
 // Cache one verified release at a time, never mix JS/JSON assets from different deployments.
 const prefix='deutsch-lernen:lektion8:';
-const version=prefix+'v16-stage3-favorites';
+const version=prefix+'v16-stage4-review';
 const checks={
- "index.html": "8b2d72264144d5bb17847e61a98f191f21dfb5fa9c1c593419b94c03caa23c96",
+ "index.html": "d3afbc88d2ba56b480c0ce5c07eeb869eb6ce285a1a54f4da657d8a304cede7d",
  "audio-index.js?v=15": "200c8eb07d38b40ed360f5c98f98951af2f802459c65a47eef5cb29e9a3cb0ad",
  "speech.js?v=15": "1a30f9042de9b51e16160c7bcb92b6d8d9dbc745d3853dfa52837a9504314ed9",
  "release.js?v=15": "8ae46dc6b6ae5d9fa4fa4d9467455d6869621c430c5c086941a853fd4c1a4f52",
- "sync.js?v=15": "745f921ffaf6d888aa8ce23b5257c4eed52b373a0cfefbc68d5ea3b123de0996",
+ "sync.js?v=15": "b76bb5b590c8d215d27e7ebd20bc79ea4a202c7395a558fb4a715fe5fe7a7cbd",
  "course.js?v=15": "f4e18e752b3ba80e31275bb4c6c422aa0224e3cf400f57195b2035460a854872",
  "legacy.js?v=15": "bd06a673dcbf3fff7db87997332f9318084b7c239783a45409fcc8e598dbb23b",
  "legacy-diagram.js?v=15": "813f819bbd1cf9cefd90c166e918554d895e610bcbc75d126ee7b4afae5317d5",
- "app.js?v=15": "48d1a4a2311341f167d5eee73f01f7f8ba71d9e8993406e66896b0b1e053d781",
- "app.css?v=15": "c2f868f789bcbd184fe5085ac90ecdd9b3f8d2fa018dd297779b0f73f9703767",
+ "app.js?v=15": "013c78c70d9fbdb497150f02f081cca547f301a125e37108a4a89e0d5c7f99fc",
+ "app.css?v=15": "eaf9820e8745b969d9fd6a126e24b21ff38c1768c4ae752eb7e7e07e499fa108",
  "words.json?v=15": "5b5835607a18c8ec47ae16c351ab462ef915a062cf74d0c7f102d565a49c9ecc",
  "words.css?v=15": "41d18d724f35f1e15aca8b1aa144c168a67fdf3c586b0a5cadd3115b01748265",
  "words.js?v=15": "f6203f901f888f77f09f63b9913e17824393e7c10636d9e1ed0882033ba0b4f4",
