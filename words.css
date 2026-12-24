@@ -1,18 +1,18 @@
 /* Vocabulary workspace */
-.navtabs .tab{white-space:nowrap}
-@media(max-width:510px){.navtabs{gap:5px}.navtabs .tab{padding:9px 5px;min-height:41px}}
+/* Shared navigation follows the vocabulary workspace visual language. */
 #vSync{display:none}
 body.word-view{background:#f6f8fa;color:#213945;--v-ink:#203845;--v-blue:#285f77;--v-pale:#eaf2f6;--v-muted:#617583;--v-line:#dce5ea;--v-tint:#e3eff4;--v-soft:#f3f7f9}
-.word-view>header,.word-view>footer,.word-view .sync-strip,.word-view #overall{display:none}
-.word-view main{max-width:1090px;padding:0 24px 45px;margin:0 auto}
-.word-view .topbar{position:relative;display:flex;align-items:center;justify-content:space-between;margin:0 0 25px;height:74px;gap:20px;flex-wrap:nowrap;isolation:isolate}
-.word-view .topbar:before{content:"Deutsch Lernen";padding-left:45px;background:url('./icon-192.png') no-repeat left center/36px 36px;font-size:19px;letter-spacing:-.5px;font-weight:740;line-height:40px;white-space:nowrap}
-.word-view .topbar:after{position:absolute;content:"";inset:0 calc((100% - 100vw)/2);border-bottom:1px solid var(--v-line);background:#fff;z-index:-1}
-.word-view{overflow-x:hidden}
-.word-view .navtabs{display:flex;gap:25px;flex-wrap:nowrap;align-self:stretch}
-.word-view .navtabs .tab{border:0;border-bottom:3px solid transparent;margin:0;padding:4px 3px 1px;box-shadow:none;border-radius:0;background:none;font-size:14px;color:var(--v-muted)}
-.word-view .navtabs .tab.active{color:var(--v-blue);border-color:var(--v-blue);font-weight:720}
-.word-view .navtabs .tab:hover{color:var(--v-ink)}
+body>header,.word-view>footer,.word-view .sync-strip,.word-view #overall{display:none}
+body main{max-width:1090px;padding:0 24px 45px;margin:0 auto}
+.topbar{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(350px,44%) minmax(0,1fr);align-items:center;margin:0 0 25px;height:74px;gap:14px;isolation:isolate}
+.topbar:before{content:"Deutsch Lernen";padding-left:45px;background:url('./icon-192.png') no-repeat left center/36px 36px;font-size:19px;letter-spacing:-.5px;font-weight:740;line-height:40px;white-space:nowrap;color:#203845;grid-column:1;grid-row:1}
+.topbar:after{position:absolute;content:"";inset:0 calc((100% - 100vw)/2);border-bottom:1px solid #dce5ea;background:#fff;z-index:-1}
+.navtabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;align-self:stretch;grid-column:2;grid-row:1}
+.navtabs .tab{border:0;border-bottom:3px solid transparent;margin:0;padding:4px 3px 1px;box-shadow:none;border-radius:0;background:none;font-size:14px;color:#617583;white-space:nowrap;font-weight:550;min-height:44px;touch-action:manipulation}
+.navtabs .tab.active{color:#285f77;border-color:#285f77;font-weight:720}
+.navtabs .tab:hover{color:#203845}
+.topbar>#overall,.topbar>#vSync{grid-column:3;grid-row:1;justify-self:end;max-width:100%;white-space:nowrap}
+.topbar>#vSync span{overflow:hidden;text-overflow:ellipsis}
 .word-view #vSync,#wordsPage button{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;background:none;color:var(--v-ink);line-height:1.45;min-height:41px;font-weight:550;font-size:14px;padding:8px 12px;border-radius:10px;transition:background .14s,color .14s,box-shadow .14s;touch-action:manipulation}
 .word-view #vSync{font-size:13px;border-radius:24px;color:#355c63;background:#edf5f4;padding:8px 14px;min-width:101px;min-height:37px}
 #wordsPage,#vDialog{color:var(--v-ink);font-size:14px;line-height:1.55}
@@ -150,8 +150,7 @@ body.word-view{background:#f6f8fa;color:#213945;--v-ink:#203845;--v-blue:#285f77
  #wordsPage .v-grade:hover{box-shadow:inset 0 0 0 1px currentColor}
 }
 @media(max-width:910px){
- .word-view main{padding:0 18px 36px}
- .word-view .navtabs{gap:14px}
+ body main{padding:0 18px 36px}
  .v-layout{grid-template-columns:minmax(0,1.55fr) minmax(270px,1fr);gap:14px}
  .v-hero{background-size:auto 90%,cover}
  .v-panel{padding:19px}
@@ -159,10 +158,11 @@ body.word-view{background:#f6f8fa;color:#213945;--v-ink:#203845;--v-blue:#285f77
  .v-numbers>div{padding:0 21px}
 }
 @media(max-width:735px){
- .word-view .topbar{flex-wrap:wrap;height:auto;gap:5px 12px;padding-top:10px;margin-bottom:16px}
- .word-view .topbar:before{font-size:17px;background-size:31px;padding-left:37px}
- .word-view .navtabs{order:3;flex-basis:100%;height:45px;gap:0;justify-content:space-between}
- .word-view .navtabs .tab{flex:1;padding:4px 2px 1px;font-size:14px}
+ .topbar{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:40px 45px;height:auto;gap:5px 12px;padding-top:10px;margin-bottom:16px}
+ .topbar:before{font-size:17px;background-size:31px;padding-left:37px}
+ .navtabs{grid-column:1/-1;grid-row:2;height:45px}
+ .navtabs .tab{padding:4px 2px 1px;font-size:14px}
+ .topbar>#overall,.topbar>#vSync{grid-column:2;grid-row:1}
  .word-view #vSync{font-size:12px;padding:7px 11px;min-height:33px;min-width:0}
  .v-hero{padding:19px 22px 22px;background-size:auto 77%,cover}
  #wordsPage h1{font-size:24px}
@@ -183,7 +183,7 @@ body.word-view{background:#f6f8fa;color:#213945;--v-ink:#203845;--v-blue:#285f77
  .v-grades{gap:7px}
 }
 @media(max-width:550px){
- .word-view main{padding:0 13px calc(27px + env(safe-area-inset-bottom))}
+ body main{padding:0 13px calc(27px + env(safe-area-inset-bottom))}
  .v-hero{border-radius:16px;background-size:auto 67%,cover;background-position:calc(100% + 22px) -1px,center;padding:16px 18px 19px}
  .v-hero-title{display:block}
  .v-hero-title span{display:block;margin-top:2px;font-size:12px}
@@ -217,7 +217,7 @@ body.word-view{background:#f6f8fa;color:#213945;--v-ink:#203845;--v-blue:#285f77
  #vDialog{padding:15px 17px}
  .v-study .v-meta{font-size:12px}
 }
-@media(max-width:365px){#wordsPage .v-tools .v-tool{font-size:12px}.v-tools svg{width:15px}.v-hero{background-size:auto 55%,cover}.word-view .topbar:before{font-size:15px}.v-numbers span{font-size:11px}.v-study .v-panel{padding:12px}.v-grades{gap:4px}}
+@media(max-width:365px){#wordsPage .v-tools .v-tool{font-size:12px}.v-tools svg{width:15px}.v-hero{background-size:auto 55%,cover}.topbar:before{font-size:15px}.v-numbers span{font-size:11px}.v-study .v-panel{padding:12px}.v-grades{gap:4px}}
 @media(prefers-reduced-motion:reduce){#wordsPage button{transition:none}}
 .v-mobile-label{display:none}
 .v-art{font-size:13px;font-weight:650;font-style:normal}
