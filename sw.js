@@ -1,8 +1,8 @@
 // Cache one verified release at a time, never mix JS/JSON assets from different deployments.
 const prefix='deutsch-lernen:lektion8:';
-const version=prefix+'v15-perfekt-icons';
+const version=prefix+'v16-stage1-nav';
 const checks={
- "index.html": "76539587613186e76dff421e57df4b4effd4b4f081aff02605a4da437c2c7c93",
+ "index.html": "40c293f7ee43d8dc79948a559cf4796596cc5a1ed6cb43dfc3384f11ad80fb25",
  "audio-index.js?v=15": "200c8eb07d38b40ed360f5c98f98951af2f802459c65a47eef5cb29e9a3cb0ad",
  "speech.js?v=15": "1a30f9042de9b51e16160c7bcb92b6d8d9dbc745d3853dfa52837a9504314ed9",
  "release.js?v=15": "8ae46dc6b6ae5d9fa4fa4d9467455d6869621c430c5c086941a853fd4c1a4f52",
@@ -10,10 +10,10 @@ const checks={
  "course.js?v=15": "f4e18e752b3ba80e31275bb4c6c422aa0224e3cf400f57195b2035460a854872",
  "legacy.js?v=15": "bd06a673dcbf3fff7db87997332f9318084b7c239783a45409fcc8e598dbb23b",
  "legacy-diagram.js?v=15": "813f819bbd1cf9cefd90c166e918554d895e610bcbc75d126ee7b4afae5317d5",
- "app.js?v=15": "bff617fb575da0b96bb0486fa12d5cfb09d7567ef87e6bba5c385b6fa10e6096",
+ "app.js?v=15": "5e8fd3f99a06b68fd301a79b39c9089806346c6ce9fc9f327d53de356c204c19",
  "app.css?v=15": "14a005f940f5f3badab9ffac67662e48812b757977c16260bea7d1e5e1a9b8e7",
  "words.json?v=15": "5b5835607a18c8ec47ae16c351ab462ef915a062cf74d0c7f102d565a49c9ecc",
- "words.css?v=15": "606d058ce5ffa8f0abc148e5da67387e8a3d1bc23006977218ef60c2683eef79",
+ "words.css?v=15": "41d18d724f35f1e15aca8b1aa144c168a67fdf3c586b0a5cadd3115b01748265",
  "words.js?v=15": "f6203f901f888f77f09f63b9913e17824393e7c10636d9e1ed0882033ba0b4f4",
  "vocab-engine.js?v=15": "1d0e7212fb2a59ffdfb279cd4c34245d8e79b7ebda84bfd9d6ac87cbb3d06850",
  "word-store.js?v=15": "21a58156dc1e12c33aeeb2d5c78e8329e2bd11a1fe464c6e4ab0e80f02cfe3cf",
