@@ -146,3 +146,13 @@
 .memory-pairs>div:has(.memory-recall){padding-block:7px}
 .memory-actions:has(#overviewStart[hidden]){position:static;background:none}
 .memory-card li{text-wrap:pretty}
+
+/* Saved questions */
+.question-tools,.review-tools{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.review-tools{justify-content:flex-end;margin:2px 0 6px}
+.favorite-btn{flex:none;min-height:44px;display:inline-flex;gap:6px;align-items:center;padding:6px 10px;font-size:14px;font-weight:600;color:#486174;border:1px solid #dce5e9;background:#f7fafc;border-radius:12px;touch-action:manipulation}
+.favorite-btn::before{content:'☆';font-family:system-ui,sans-serif;font-size:21px;line-height:1}
+.favorite-btn[aria-pressed=true]{color:#864759;border-color:#e6c8d1;background:#f9edf1}
+.favorite-btn[aria-pressed=true]::before{content:'★'}
+#favoriteStatus{display:block;color:#885632;font-size:12px}
+#favoriteAccount{color:var(--blue)}
