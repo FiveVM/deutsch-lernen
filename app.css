@@ -178,9 +178,12 @@
 .review-item[open]>summary::after{transform:rotate(225deg);top:calc(50% - 2px)}
 .review-item>summary .tiny{font-weight:400;margin-bottom:4px;line-height:1.5}
 
-.memory-key b{font-weight:650;color:#345970}
+table.memory-key{flex:1 0 100%;border-collapse:collapse;text-align:left;font-size:14px;color:#274e63}
+.memory-key th,.memory-key td{padding:3px 10px;border-bottom:1px solid #e3ebef;white-space:nowrap}
+.memory-key th{font-size:13px;font-weight:500;color:#536a78}
+.memory-key thead{background:#edf3f6}
+.memory-key-row .tiny{font-size:12px}
 .recall-part{display:inline-block;max-width:100%;line-height:1.85}
-.recall-case{display:inline-block;vertical-align:middle;line-height:1.4;font-size:12px;padding:1px 4px;background:#e4edf3;color:#365a6f;border-radius:5px;white-space:nowrap}
 @media(max-width:540px){
  .memory-pairs>div:has(.memory-recall){grid-template-columns:minmax(0,36fr) minmax(0,64fr)}
  .recall-part{display:block}
