@@ -310,35 +310,35 @@ const rules={
 // Lektion 10, pp. 307–311. The two columns can be reviewed independently of grading.
 const extra=[
  ['介词补足语 · 动词搭配',[
- ['anfangen','mit + Dat.','开始做某事'],
- ['antworten','(Dat.) + auf + Akk.','就某事答复某人'],
- ['beginnen','mit + Dat.','开始做某事'],
- ['berichten','(Dat.) + von + Dat.','向某人讲述某事'],
- ['berichten','(Dat.) + über + Akk.','向某人报告某事'],
- ['bitten','(Akk.) + um + Akk.','请求某人给予某物'],
- ['danken','(Dat.) + für + Akk.','因某事感谢某人'],
- ['denken','an + Akk.','想到某人或某事'],
- ['einladen','Akk. + zu + Dat.','邀请某人参加活动'],
- ['erzählen','(Dat.) + über + Akk.','向某人讲述某个话题'],
- ['erzählen','(Dat.) + von + Dat.','向某人讲起某人或某事'],
- ['fragen','(Akk.) + nach + Dat.','向某人打听'],
- ['gratulieren','(Dat.) + zu + Dat.','为某事祝贺某人'],
- ['helfen','(Dat.) + bei + Dat.','帮某人做某事'],
- ['reden','über + Akk.','谈论'],
- ['reden','von + Dat.','说起'],
- ['reden','mit + Dat.','与某人交谈'],
- ['schreiben','Akk.','写下内容'],
- ['schreiben','(Akk.) + an + Akk.','给某人写信或留言'],
- ['schreiben','Dat. + (Akk.)','给某人写，收件人用第三格'],
- ['sprechen','über + Akk.','谈论'],
- ['sprechen','von + Dat.','谈及'],
- ['sprechen','mit + Dat.','与某人交谈'],
- ['suchen','Akk.','寻找某人或某物'],
- ['suchen','nach + Dat.','寻找、搜寻'],
- ['telefonieren','mit + Dat.','与某人通电话'],
- ['träumen','von + Dat.','梦见、梦想'],
- ['träumen','einen Traum (Akk.)','做一个梦'],
- ['warten','auf + Akk.','等待']
+ ['anfangen','mit etw. [Dat.]','开始做某事'],
+ ['antworten','(jdm.) [Dat.] + auf etw. [Akk.]','就某事答复某人'],
+ ['beginnen','mit etw. [Dat.]','开始做某事'],
+ ['berichten','(jdm.) [Dat.] + von jdm./etw. [Dat.]','向某人讲述某人或某事'],
+ ['berichten','(jdm.) [Dat.] + über jdn./etw. [Akk.]','向某人报道某人或某事'],
+ ['bitten','(jdn.) [Akk.] + um etw. [Akk.]','请求某人给予某物或帮助'],
+ ['danken','(jdm.) [Dat.] + für etw. [Akk.]','因某事感谢某人'],
+ ['denken','an jdn./etw. [Akk.]','想到某人或某事'],
+ ['einladen','jdn. [Akk.] + zu etw. [Dat.]','邀请某人参加活动'],
+ ['erzählen','(jdm.) [Dat.] + über jdn./etw. [Akk.]','向某人讲述某人或某事'],
+ ['erzählen','(jdm.) [Dat.] + von jdm./etw. [Dat.]','向某人讲起某人或某事'],
+ ['fragen','(jdn.) [Akk.] + nach jdm./etw. [Dat.]','向某人打听某人或某事'],
+ ['gratulieren','(jdm.) [Dat.] + zu etw. [Dat.]','为某事祝贺某人'],
+ ['helfen','(jdm.) [Dat.] + bei etw. [Dat.]','帮某人做某事'],
+ ['reden','über jdn./etw. [Akk.]','谈论某人或某事'],
+ ['reden','von jdm./etw. [Dat.]','说起某人或某事'],
+ ['reden','mit jdm. [Dat.]','与某人交谈'],
+ ['schreiben','etw. [Akk.]','写下某项内容'],
+ ['schreiben','(etw.) [Akk.] + an jdn. [Akk.]','给某人写信或留言'],
+ ['schreiben','jdm. [Dat.] + (etw.) [Akk.]','给某人写信或留言'],
+ ['sprechen','über jdn./etw. [Akk.]','谈论某人或某事'],
+ ['sprechen','von jdm./etw. [Dat.]','谈及某人或某事'],
+ ['sprechen','mit jdm. [Dat.]','与某人交谈'],
+ ['suchen','jdn./etw. [Akk.]','寻找某人或某物'],
+ ['suchen','nach jdm./etw. [Dat.]','寻找某人或某物'],
+ ['telefonieren','mit jdm. [Dat.]','与某人通电话'],
+ ['träumen','von jdm./etw. [Dat.]','梦见某人或某事'],
+ ['träumen','einen Traum [Akk.]','做一个梦'],
+ ['warten','auf jdn./etw. [Akk.]','等待某人或某物']
  ]],
  ['介词补足语 · 提问',[
  ['问人 · 第四格','an wen / auf wen / über wen / für wen / um wen'],
@@ -349,7 +349,7 @@ const extra=[
  ['课文与课堂搭配',[
  ['mit jemandem Schluss machen','和某人分手'],
  ['mit jemandem Krach haben','与某人闹矛盾'],
- ['zu + Dat. passen','与……相配'],
+ ['zu jdm./etw. (Dat.) passen','与某人或某物相配'],
  ['zu Ende sein','结束'],
  ['in + 时间段（Dat.）','从现在起多久以后'],
  ['Ski fahren / Ski laufen','滑雪'],
@@ -389,10 +389,17 @@ function decks(list){
  return [...groups].map(([id,items])=>({title:sectionLabel(getSection(id)),items}));
 }
 const htmlCard=({title,lines})=>'<article class="memory-card"><h3>'+esc(title)+'</h3><ul>'+lines.map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul></article>';
+function recallForm(form){
+ return form.split(' + ').map((part,i)=>{
+  const [text,gram]=part.split(' [');
+  if(!gram)return esc((i?"+ ":"")+text);
+  return '<span class="recall-part">'+(i?'+ ':'')+esc(text)+' <span class="recall-case">'+esc(gram.slice(0,-1))+'</span></span>';
+ }).join(' ');
+}
 function extraHTML(){
  return extra.map(([title,rows],i)=>'<details class="memory-group" '+(i===0?'open':'')+'><summary>'+esc(title)+'</summary>'+
- (i===0?'<div class="memory-row memory-key-row"><p class="memory-key">Dat. 第三格　Akk. 第四格　括号内可省略</p><button class="btn" data-recall-toggle aria-pressed="false">遮住搭配</button></div>':'')+
- '<dl class="memory-pairs">'+rows.map(([lemma,form,meaning],index)=>'<div><dt>'+esc(lemma)+(meaning?'<small>'+esc(meaning)+'</small>':'')+'</dt><dd>'+(i===0?'<button class="memory-recall" data-recall-row="'+index+'" disabled>'+esc(form)+'</button>':esc(form))+'</dd></div>').join('')+'</dl></details>').join('');
+ (i===0?'<div class="memory-row memory-key-row"><p class="memory-key"><b>jdn.</b> 某人（第四格 Akk.）<br><b>jdm.</b> 某人（第三格 Dat.）<br><b>etw.</b> 某事或某物<br>斜线表示二选一，括号内可省略</p><button class="btn" data-recall-toggle aria-pressed="false">遮住搭配</button></div>':'')+
+ '<dl class="memory-pairs">'+rows.map(([lemma,form,meaning],index)=>'<div><dt>'+esc(lemma)+(meaning?'<small>'+esc(meaning)+'</small>':'')+'</dt><dd>'+(i===0?'<button class="memory-recall" data-recall-row="'+index+'" disabled>'+recallForm(form)+'</button>':esc(form))+'</dd></div>').join('')+'</dl></details>').join('');
 }
 $('overviewContent').addEventListener('click',event=>{
  const control=event.target.closest('[data-recall-toggle]');
@@ -406,7 +413,7 @@ $('overviewContent').addEventListener('click',event=>{
   if(row&&button!==row)continue;
   const [word,form]=extra[0][1][Number(button.dataset.recallRow)];
   button.disabled=!hide;
-  button.textContent=hide?'点击查看':form;
+  button.innerHTML=hide?'点击查看':recallForm(form);
   if(hide)button.setAttribute('aria-label','查看 '+word+' 的搭配');
   else button.removeAttribute('aria-label');
  }
