@@ -183,10 +183,16 @@ table.memory-key{flex:1 0 100%;border-collapse:collapse;text-align:left;font-siz
 .memory-key th{font-size:13px;font-weight:500;color:#536a78}
 .memory-key thead{background:#edf3f6}
 .memory-key-row .tiny{font-size:12px}
-.recall-part{display:inline-block;max-width:100%;line-height:1.85}
+.recall-part{display:inline-block;max-width:100%;line-height:1.5}
 @media(max-width:540px){
- .memory-pairs>div:has(.memory-recall){grid-template-columns:minmax(0,36fr) minmax(0,64fr)}
- .recall-part{display:block}
+ .memory-pairs>div:has(.memory-recall){grid-template-columns:clamp(6em,calc(100% - 202px),36%) minmax(0,1fr);gap:8px;padding-inline:8px}
+ .memory-recall:disabled{text-wrap:pretty}
  .memory-pairs dt small{text-wrap:balance}
  .memory-key{font-size:13px}
+}
+
+@media(max-width:347px){
+ .memory-pairs>div:has(.memory-recall){grid-template-columns:minmax(0,1fr);gap:4px;padding:10px}
+ .memory-pairs>div:has(.memory-recall) dt{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+ .memory-recall:disabled{min-height:0}
 }
