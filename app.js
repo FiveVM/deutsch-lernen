@@ -108,14 +108,97 @@ function beginPractice(list,title,scope){
  if(window.DLOverview)return window.DLOverview.open(list,title,scope);
  startQuiz(list,title);
 }
+// Exam shortcuts refer to existing records only. A star is independent of favorites.
+const finals=(()=>{
+ const setting='deutsch-lernen:final-stars', toggle=$('finalToggle'),panel=$('finalPanel');
+ if(location.hash==='#final')panel.open=true;
+ const star='<span class="final-star" role="img" aria-label="期末重点">★</span>';
+ const byPoint=pattern=>NEW.filter(q=>pattern.test(q.knowledgeId));
+ const byType=t=>NEW.filter(q=>q.type===t);
+ const byId=s=>s.split(' ').map(k=>qById('dl3-'+k)).filter(Boolean);
+ const ask=byId('L02-G2-02-001 L02-G2-02-002 L02-G3-03-001 L02-G3-03-002 L03-G4-01-003 L03-G4-02-001 L04-G3-02-001 L05-G2-01-002 L07-G4-01-001');
+ const words=byId('V-P-01-001 V-P-02-001 V-P-04-001 L02-W1-01-001 L02-W1-01-002 L03-W1-01-001 L03-W2-01-002 L05-W2-01-002 L06-W3-01-001 L06-W3-01-002 L07-W1-01-001 L9-V15-018 L9-V15-019 L9-V15-020 L9-V15-021');
+ const translations=byType('translation_self_review');
+ const topics=[
+  ['情态动词','L6、L9 · 含义、变位与用法（含 dürfen）',byPoint(/^K-L0(6-G1-|9-G2-)/)],
+  ['情态动词填空','L9 · 课堂练习',byPoint(/^K-L09-C26-M$/)],
+  ['第三格动词','L7、L9 · 固定支配第三格',byPoint(/^K-L07-G2-/).concat(byId('L9-V15-013 L9-V15-014 L9-V15-015'))],
+  ['双宾语与语序','L7、L9 · 人三物四',byPoint(/^K-L07-G5-/).concat(byId('L9-V15-016'))],
+  ['疑问词与划线提问','L2–L7 · 问人、事物、时间和地点',ask],
+  ['冠词、物主词与词尾','L1、L2、L5、L7 · 一、四、三格',byPoint(/^K-L0(1-G4-01|2-G2-01|2-G3-0[12]|5-G3-01|5-G4-01|7-G3-0[12])$/)],
+  ['动词变位','L1–L3 · 规则词尾、换音和变音',byPoint(/^K-L0(1-G2-|2-G1-0[12]|3-G1-)/)],
+  ['语序与可分动词','L4、L6、L8 · 句框与动词位置',byPoint(/^K-L0(4-G1-0[12]|6-G3-|8-G4-)/)],
+  ['固定搭配与配价','L8、L9 · 动词与介词等',byPoint(/^K-L08-T-01$/).concat(byId('L9-V15-017 L9-V15-018'))],
+  ['阳性弱变化、复数第三格','L7、L8 · 名词词尾 -n / -en',byPoint(/^K-L0(7-G3-03|8-W3-01)$/)],
+  ['第三格介词','L7、L8 · 时间、地点和方向等',byPoint(/^K-L0(7-G4-|8-G2-)/)],
+  ['第四格介词','L5、L8 · 用法与搭配',byPoint(/^K-L0(5-G2-|8-G3-)/)],
+  ['双向介词','L9 · 位置与方向',byPoint(/^K-L09-G1-/)]
+ ];
+ const types=[
+  ['选择 · 常用词与表达','15 题 · 30 分',words],
+  ['填空','32.5 分 · 疑问词、冠词和介词另见重点知识',byType('short_fill')],
+  ['划线提问','15 分 · 现有练习为选择问句',ask],
+  ['连词成句','10 分 · 排列词块',byType('sentence_order')],
+  ['汉译德','考试 2 题 · 原创练习',translations.filter(q=>q.prompt.startsWith('中译德'))],
+  ['德译汉','考试 3 题 · 原创练习',translations.filter(q=>q.prompt.startsWith('德译中'))],
+  ['听力','考试为两词一组判断 · 现有练习为听后选择',byType('listening_choice')]
+ ];
+ const points=new Set(topics.flatMap(t=>t[2].map(q=>q.knowledgeId)));
+ let tab=0, focusIndex=0, y=0;
+ try{toggle.checked=localStorage.getItem(setting)!=='off'}catch{}
+ const groups=()=>tab?types:topics;
+ function draw(){
+  panel.hidden=!toggle.checked;
+  if(panel.hidden)return;
+  panel.querySelectorAll('[data-final-tab]').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===tab)));
+  $('finalItems').innerHTML=groups().map(([name,sub,items],i)=>{
+   const done=items.filter(hasAnswer).length;
+   return '<button type="button" class="final-link" data-final="'+i+'"><span><strong>'+esc(name)+'</strong><small>'+esc(sub)+'</small></span><span class="final-score">'+(done===items.length?'重做':done+'/'+items.length)+' ›</span></button>';
+  }).join('');
+  $('finalSupplement').hidden=!!tab;
+  $('finalNote').textContent=tab?'分值按期末笔记标注，右侧为题库练习进度。':'情态动词过去时暂无专项题，请对照课件复习。';
+ }
+ function launch(i){
+  const [name,,items]=groups()[i];
+  const todo=items.filter(q=>!hasAnswer(q)),list=todo.length?todo:items;
+  focusIndex=i;y=window.scrollY;
+  const title='★ 期末 · '+name;
+  if(!tab&&todo.length)beginPractice(list,title,'exam');
+  else startQuiz(list,title,{origin:'home',retry:!todo.length});
+ }
+ function back(){
+  renderHome();showPage('home');
+  panel.querySelector('[data-final="'+focusIndex+'"]')?.focus({preventScroll:true});
+  window.scrollTo(0,y);
+ }
+ panel.onclick=e=>{
+  const btn=e.target.closest('button');if(!btn)return;
+  if(btn.hasAttribute('data-final-tab')){tab=Number(btn.dataset.finalTab);draw()}
+  else if(btn.hasAttribute('data-final'))launch(Number(btn.dataset.final));
+  else if(btn.id==='finalSupplement')window.DLOverview?.open([], '', 'extra');
+ };
+ function refresh(){
+  const here=!$('sectionPage').hidden;
+  renderHome();
+  if(here)openSection(state.currentSection);
+ }
+ toggle.onchange=()=>{
+  try{localStorage.setItem(setting,toggle.checked?'on':'off');$('prefStatus').textContent=''}
+  catch{$('prefStatus').textContent='此浏览器无法保存设置，本次打开期间有效。'}
+  refresh();
+ };
+ return {draw,back,mark:list=>toggle.checked&&list.some(q=>points.has(q.knowledgeId))?star:'',extra:()=>toggle.checked?star:''};
+})();
+
 function renderHome(){
+ finals.draw();
  renderStats();$('lessonBody').hidden=state.lessonOpen===false;$('lessonArrow').textContent=state.lessonOpen===false?'展开⌄':'收起⌃';$('lessonToggle').setAttribute('aria-expanded',String(state.lessonOpen!==false));
  const root=$('sectionGrid');state.unitOpen||={};
  root.innerHTML=[...knownUnits,{id:'archive',title:'原版保留 · 不计入学习进度'}].map((u,i)=>{
    const list=unitQuestions(u.id),c=counts(list),sections=SECTIONS.filter(s=>s.unit===u.id);
    const open=state.unitOpen[u.id]??(i===0);
-   const cards=sections.map(s=>{const l=secQuestions(s.id),x=counts(l),points=new Set(l.map(q=>q.point)).size;return '<button class="section-card" data-icon="'+sectionIcon(s)+'" data-section="'+esc(s.id)+'"><div class="section-name">'+esc(sectionLabel(s))+'</div><div class="section-cn">'+esc(s.legacy?s.cn||'历史练习':l[0]?.point||'')+'</div><div class="mini-progress"><span style="width:'+Math.round(x.done/Math.max(x.total,1)*100)+'%"></span></div><div class="section-meta"><span>'+l.length+' 道题 · '+points+' 个知识点</span><span>'+x.done+'/'+x.total+' 已答</span></div></button>';}).join('');
-   return '<details class="course-unit" data-unit="'+u.id+'" '+(open?'open':'')+'><summary><span><strong>'+esc(unitNames[u.id])+'</strong><small>'+esc(u.title)+'</small></span><span class="unit-count">'+c.done+'/'+c.total+'<span class="unit-chevron">⌄</span></span></summary><div class="unit-content"><div class="unit-actions">'+(u.id==='L10'?'<button class="btn" data-extra-overview>固定搭配与过去时</button>':'')+'<button class="btn" data-unit-start="'+u.id+'">开始练习</button></div><div class="section-grid">'+cards+'</div></div></details>';
+   const cards=sections.map(s=>{const l=secQuestions(s.id),x=counts(l),points=new Set(l.map(q=>q.point)).size;return '<button class="section-card" data-icon="'+sectionIcon(s)+'" data-section="'+esc(s.id)+'"><div class="section-name">'+finals.mark(l)+esc(sectionLabel(s))+'</div><div class="section-cn">'+esc(s.legacy?s.cn||'历史练习':l[0]?.point||'')+'</div><div class="mini-progress"><span style="width:'+Math.round(x.done/Math.max(x.total,1)*100)+'%"></span></div><div class="section-meta"><span>'+l.length+' 道题 · '+points+' 个知识点</span><span>'+x.done+'/'+x.total+' 已答</span></div></button>';}).join('');
+   return '<details class="course-unit" data-unit="'+u.id+'" '+(open?'open':'')+'><summary><span><strong>'+esc(unitNames[u.id])+'</strong><small>'+esc(u.title)+'</small></span><span class="unit-count">'+c.done+'/'+c.total+'<span class="unit-chevron">⌄</span></span></summary><div class="unit-content"><div class="unit-actions">'+(u.id==='L10'?'<button class="btn" data-extra-overview>'+finals.extra()+'固定搭配与过去时</button>':'')+'<button class="btn" data-unit-start="'+u.id+'">开始练习</button></div><div class="section-grid">'+cards+'</div></div></details>';
  }).join('');
  root.querySelectorAll('[data-unit]').forEach(d=>d.addEventListener('toggle',()=>{state.unitOpen[d.dataset.unit]=d.open;save();}));
  root.querySelectorAll('[data-section]').forEach(b=>b.onclick=()=>openSection(b.dataset.section));
@@ -131,7 +214,7 @@ function openSection(id){
  const groups=new Map();
  for(const q of list){const k=q.knowledgeId||q.point;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(q);}
  const g=[...groups.values()];
- $('topicList').innerHTML=g.map((l,i)=>{const n=counts(l);return '<div class="topic"><button class="topic-toggle" data-topic="'+i+'"><strong>'+esc(l[0].point)+'</strong><span class="tiny">'+n.done+'/'+n.total+'　⌄</span></button><div class="topic-content" hidden><div class="topic-actions"><button class="btn primary" data-start-topic="'+i+'">开始练习</button><button class="btn" data-review-topic="'+i+'">练习记录</button></div></div></div>';}).join('');
+ $('topicList').innerHTML=g.map((l,i)=>{const n=counts(l);return '<div class="topic"><button class="topic-toggle" data-topic="'+i+'"><strong>'+finals.mark(l)+esc(l[0].point)+'</strong><span class="tiny">'+n.done+'/'+n.total+'　⌄</span></button><div class="topic-content" hidden><div class="topic-actions"><button class="btn primary" data-start-topic="'+i+'">开始练习</button><button class="btn" data-review-topic="'+i+'">练习记录</button></div></div></div>';}).join('');
  $('topicList').querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>{const body=b.nextElementSibling;body.hidden=!body.hidden;b.setAttribute('aria-expanded',String(!body.hidden));});
  $('topicList').querySelectorAll('[data-start-topic]').forEach(b=>b.onclick=()=>beginPractice(g[+b.dataset.startTopic],g[+b.dataset.startTopic][0].point,'topic'));
  $('topicList').querySelectorAll('[data-review-topic]').forEach(b=>b.onclick=()=>renderRecords(g[+b.dataset.reviewTopic].map(q=>q.id)));
@@ -147,7 +230,7 @@ function startQuiz(list,title,{retry=false,origin=null}={}){
  // Freeze membership at start. Skips and sync must not expose a previous attempt.
  replayPending=retry?new Set(activeList):null;
  quizOrigin=origin;
- $('backSection').textContent=origin==='wrong'?'← 返回复习中心':origin==='records'?'← 返回答题记录':'← 返回知识点';
+ $('backSection').textContent=origin==='home'?'← 返回期末优先':origin==='wrong'?'← 返回复习中心':origin==='records'?'← 返回答题记录':'← 返回知识点';
  showPage('quiz');renderQuiz();
 }
 function currentQ(){return qById(activeList[state.currentIndex]);}
@@ -364,6 +447,7 @@ function renderReviewList(host,list,empty){
 $('lessonToggle').onclick=()=>{state.lessonOpen=state.lessonOpen===false;save();renderHome();};
 $('backHome').onclick=()=>{renderHome();showPage('home');};
 $('backSection').onclick=()=>{
+ if(quizOrigin==='home'){finals.back();return;}
  if(quizOrigin==='wrong'){renderWrong();showPage('wrong');return;}
  if(quizOrigin==='records'){renderRecords();return;}
  const q=currentQ();openSection(q?.sectionId||state.currentSection);

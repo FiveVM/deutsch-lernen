@@ -420,20 +420,20 @@ $('overviewContent').addEventListener('click',event=>{
 let pending=null;
 function open(list,title,scope){
  if(!list.length&&scope!=='extra')return;
- if(!enabled&&scope!=='extra')return startQuiz(list,title);
+ if(!enabled&&scope!=='extra')return startQuiz(list,title,scope==='exam'?{origin:'home'}:{});
  const groups=decks(list),unit=list[0]?.unit||'L10',isUnit=scope==='unit',standalone=scope==='extra';
- if(!groups.length&&!standalone)return startQuiz(list,title);
+ if(!groups.length&&!standalone)return startQuiz(list,title,scope==='exam'?{origin:'home'}:{});
  pending={list,title,scope,focus:document.activeElement,y:window.scrollY};
  const heading=standalone?'固定搭配与过去时':isUnit?unitNames[unit]:title;
  $('overviewTitle').textContent=heading;
- $('overviewLabel').textContent=(standalone||!isUnit?unitNames[unit]+' · ':'')+'知识点总览';
- $('overviewBack').textContent=isUnit||standalone?'← 返回课程目录':'← 返回知识点';
+ $('overviewLabel').textContent=scope==='exam'?'知识点总览':(standalone||!isUnit?unitNames[unit]+' · ':'')+'知识点总览';
+ $('overviewBack').textContent=scope==='exam'?'← 返回期末优先':isUnit||standalone?'← 返回课程目录':'← 返回知识点';
  $('overviewStart').hidden=standalone;
  $('overviewFinish').hidden=!standalone;
  $('overviewCount').textContent=standalone?'教材 307–311 页':list.length+' 道题';
  const html=groups.map((group,i)=>{
   const content='<div class="memory-grid">'+group.items.map(htmlCard).join('')+'</div>';
-  return isUnit?'<details class="memory-group" '+(!i?'open':'')+'><summary>'+esc(group.title)+'</summary>'+content+'</details>':content;
+  return isUnit||scope==='exam'?'<details class="memory-group" '+(!i?'open':'')+'><summary>'+esc(group.title)+'</summary>'+content+'</details>':content;
  }).join('');
  $('overviewContent').innerHTML=html+(standalone?extraHTML():isUnit&&unit==='L10'?'<h3 class="memory-more">课本补充</h3>'+extraHTML():'');
  if(scope==='topic')page.querySelector('.memory-card h3').hidden=true;
@@ -443,14 +443,14 @@ function open(list,title,scope){
 function back(){
  if(!pending)return;
  const {scope,focus,y}=pending;pending=null;
- showPage(scope==='unit'||scope==='extra'?'home':'section');
+ showPage(scope==='exam'||scope==='unit'||scope==='extra'?'home':'section');
  if(focus?.isConnected)focus.focus({preventScroll:true});
  window.scrollTo(0,y);
 }
 $('overviewBack').onclick=$('overviewFinish').onclick=back;
 $('overviewStart').onclick=()=>{
  if(!pending?.list.length)return;
- const {list,title}=pending;pending=null;startQuiz(list,title);
+ const {list,title,scope}=pending;pending=null;startQuiz(list,title,scope==='exam'?{origin:'home'}:{});
 };
 window.DLOverview={open,clear(){pending=null;$('overviewContent').replaceChildren();},decks};
 

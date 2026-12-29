@@ -196,3 +196,27 @@ table.memory-key{flex:1 0 100%;border-collapse:collapse;text-align:left;font-siz
  .memory-pairs>div:has(.memory-recall) dt{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
  .memory-recall:disabled{min-height:0}
 }
+
+/* Temporary final-exam markers are independent of the saved-question star. */
+.final-star{color:#ae6819;margin-right:.35em;font-size:1em}
+.final-panel{border:1px solid #dedad0;background:#fff;border-radius:17px;margin:0 0 14px;overflow:hidden;color:#283e4a}
+.final-panel>summary{display:flex;align-items:center;justify-content:space-between;list-style:none;padding:15px 17px;cursor:pointer;font-size:17px;font-weight:700;background:linear-gradient(110deg,#fff8ed,#fffefa 52%,#f4f9fc)}
+.final-panel>summary::-webkit-details-marker{display:none}
+.final-panel>summary small{font-size:12px;color:#536a78;font-weight:400;margin-left:auto;margin-right:10px}
+.final-panel[open]>summary small{visibility:hidden}
+.final-arrow{color:#526f7d;transition:transform .15s}
+.final-panel[open] .final-arrow{transform:rotate(180deg)}
+.final-panel button{border:0;cursor:pointer;color:inherit;font:inherit;background:transparent}
+.final-tabs{display:flex;gap:4px;padding:4px;margin:12px 14px;background:#edf2f5;border-radius:12px}
+.final-tabs button{flex:1;min-height:39px;border-radius:9px;font-size:14px;color:#4c6572}
+.final-tabs [aria-pressed=true]{background:white;box-shadow:0 1px 4px #2d4e6126;color:#25556b;font-weight:700}
+#finalItems{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}
+.final-panel .final-link{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;min-width:0;border-bottom:1px solid #edf0f1;padding:11px 17px;line-height:1.4}
+.final-link:hover{background:#f5f9fb}
+.final-link strong{font-size:15px;font-weight:600}
+.final-link small{display:block;font-size:12px;color:#526773;margin-top:3px}
+.final-score{font-size:13px;color:#386379;white-space:nowrap;font-variant-numeric:tabular-nums}
+#finalNote{font-size:12px;line-height:1.6;color:#576a72;margin:12px 17px}
+.final-panel :focus-visible{outline:2px solid #5d899f;outline-offset:-3px}
+.final-panel[hidden],.final-panel [hidden]{display:none}
+@media(max-width:720px){#finalItems{grid-template-columns:1fr}.final-panel>summary,.final-panel .final-link{padding-inline:13px}}
