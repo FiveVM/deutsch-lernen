@@ -155,15 +155,15 @@ const finals=(()=>{
    const done=items.filter(hasAnswer).length;
    return '<button type="button" class="final-link" data-final="'+i+'"><span><strong>'+esc(name)+'</strong><small>'+esc(sub)+'</small></span><span class="final-score">'+(done===items.length?'重做':done+'/'+items.length)+' ›</span></button>';
   }).join('');
-  $('finalSupplement').hidden=!!tab;
-  $('finalNote').textContent=tab?'分值按期末笔记标注，右侧为题库练习进度。':'情态动词过去时暂无专项题，请对照课件复习。';
+  $('finalPast').hidden=$('finalSupplement').hidden=!!tab;
+  $('finalNote').textContent=tab?'分值按期末笔记标注，右侧为题库练习进度。':'背诵不计入答题进度。';
  }
  function launch(i){
   const [name,,items]=groups()[i];
   const todo=items.filter(q=>!hasAnswer(q)),list=todo.length?todo:items;
   focusIndex=i;y=window.scrollY;
   const title='★ 期末 · '+name;
-  if(!tab&&todo.length)beginPractice(list,title,'exam');
+  if(window.DLOverview)window.DLOverview.open(list,title,'exam',{retry:!todo.length});
   else startQuiz(list,title,{origin:'home',retry:!todo.length});
  }
  function back(){
@@ -175,6 +175,7 @@ const finals=(()=>{
   const btn=e.target.closest('button');if(!btn)return;
   if(btn.hasAttribute('data-final-tab')){tab=Number(btn.dataset.finalTab);draw()}
   else if(btn.hasAttribute('data-final'))launch(Number(btn.dataset.final));
+  else if(btn.id==='finalPast')window.DLOverview?.open([], '', 'past');
   else if(btn.id==='finalSupplement')window.DLOverview?.open([], '', 'extra');
  };
  function refresh(){
@@ -198,10 +199,11 @@ function renderHome(){
    const list=unitQuestions(u.id),c=counts(list),sections=SECTIONS.filter(s=>s.unit===u.id);
    const open=state.unitOpen[u.id]??(i===0);
    const cards=sections.map(s=>{const l=secQuestions(s.id),x=counts(l),points=new Set(l.map(q=>q.point)).size;return '<button class="section-card" data-icon="'+sectionIcon(s)+'" data-section="'+esc(s.id)+'"><div class="section-name">'+finals.mark(l)+esc(sectionLabel(s))+'</div><div class="section-cn">'+esc(s.legacy?s.cn||'历史练习':l[0]?.point||'')+'</div><div class="mini-progress"><span style="width:'+Math.round(x.done/Math.max(x.total,1)*100)+'%"></span></div><div class="section-meta"><span>'+l.length+' 道题 · '+points+' 个知识点</span><span>'+x.done+'/'+x.total+' 已答</span></div></button>';}).join('');
-   return '<details class="course-unit" data-unit="'+u.id+'" '+(open?'open':'')+'><summary><span><strong>'+esc(unitNames[u.id])+'</strong><small>'+esc(u.title)+'</small></span><span class="unit-count">'+c.done+'/'+c.total+'<span class="unit-chevron">⌄</span></span></summary><div class="unit-content"><div class="unit-actions">'+(u.id==='L10'?'<button class="btn" data-extra-overview>'+finals.extra()+'固定搭配与过去时</button>':'')+'<button class="btn" data-unit-start="'+u.id+'">开始练习</button></div><div class="section-grid">'+cards+'</div></div></details>';
+   return '<details class="course-unit" data-unit="'+u.id+'" '+(open?'open':'')+'><summary><span><strong>'+esc(unitNames[u.id])+'</strong><small>'+esc(u.title)+'</small></span><span class="unit-count">'+c.done+'/'+c.total+'<span class="unit-chevron">⌄</span></span></summary><div class="unit-content"><div class="unit-actions"><button type="button" class="btn" data-read-unit="'+u.id+'">语法背诵</button>'+(u.id==='L10'?'<button class="btn" data-extra-overview>'+finals.extra()+'固定搭配与过去时</button>':'')+'<button class="btn" data-unit-start="'+u.id+'">开始练习</button></div><div class="section-grid">'+cards+'</div></div></details>';
  }).join('');
  root.querySelectorAll('[data-unit]').forEach(d=>d.addEventListener('toggle',()=>{state.unitOpen[d.dataset.unit]=d.open;save();}));
  root.querySelectorAll('[data-section]').forEach(b=>b.onclick=()=>openSection(b.dataset.section));
+ root.querySelectorAll('[data-read-unit]').forEach(b=>b.onclick=()=>window.DLOverview?.open(unitQuestions(b.dataset.readUnit),'','read'));
  root.querySelectorAll('[data-extra-overview]').forEach(b=>b.onclick=()=>window.DLOverview?.open([], '', 'extra'));
  root.querySelectorAll('[data-unit-start]').forEach(b=>b.onclick=()=>{const list=unitQuestions(b.dataset.unitStart).sort((a,b)=>(a.difficulty||2)-(b.difficulty||2));if(list.length){state.currentSection=list[0].sectionId;beginPractice(list,unitNames[b.dataset.unitStart]+' · 练习','unit');}});
 }

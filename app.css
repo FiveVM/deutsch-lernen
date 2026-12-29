@@ -220,3 +220,60 @@ table.memory-key{flex:1 0 100%;border-collapse:collapse;text-align:left;font-siz
 .final-panel :focus-visible{outline:2px solid #5d899f;outline-offset:-3px}
 .final-panel[hidden],.final-panel [hidden]{display:none}
 @media(max-width:720px){#finalItems{grid-template-columns:1fr}.final-panel>summary,.final-panel .final-link{padding-inline:13px}}
+
+/* Retrieval practice: the active table cell is the only thing revealed. */
+.mem-block{min-width:0;margin:0 0 12px}
+.mem-tools{display:flex;justify-content:flex-end;gap:6px;margin:4px 0 10px}
+.mem-tools button{font:inherit;font-size:13px;color:#375e73;border:1px solid #d2dfe6;background:#fff;min-height:38px;border-radius:11px;padding:7px 13px;cursor:pointer}
+.mem-cell{display:grid;grid-template-columns:minmax(0,35fr) minmax(0,65fr);gap:9px;align-items:center;min-height:46px;text-align:left;width:100%;font:inherit;color:#213b4c;cursor:pointer;border:none;padding:7px 0;background:transparent;line-height:1.55;overflow-wrap:anywhere}
+.mem-cell+.mem-cell{border-top:1px solid #dfe8ed}
+.mem-cue{font-size:14px;color:#345970;font-weight:600}
+.mem-hidden{font-size:13px;color:#42677a;display:grid;place-items:center;background:#e5eef3;border-radius:9px;min-height:41px}
+.mem-value{white-space:pre-line;font-size:15px;display:none}
+.mem-cell[aria-expanded=true] .mem-value{display:block}
+.mem-cell[aria-expanded=true] .mem-hidden{display:none}
+.mem-value em{font-style:normal;color:#a04054;font-weight:700;background:#fdecf0;border-radius:4px}
+.mem-chart{background:#f6f9fb;border-radius:13px;margin:10px 0 0;padding:0 12px;overflow:hidden}
+.mem-chart[open]{padding-bottom:12px}
+.mem-chart>summary{font-size:15px;font-weight:650;color:#32576a;padding:14px 0;cursor:pointer}
+.mem-chart>summary::before{content:"表";background:#e2ebf0;color:#336075;padding:2px 6px;margin-right:8px;border-radius:5px;font-size:12px}
+.mem-scroll{overflow:auto;border:1px solid #dfe8ed;border-radius:10px}
+.mem-chart table{width:100%;border-collapse:separate;border-spacing:0;text-align:center;background:#fff;font-size:14px;font-variant-numeric:tabular-nums}
+.mem-chart th{background:#edf3f6;color:#305467;font-weight:600;padding:8px 6px}
+.mem-chart tbody th{position:sticky;left:0;background:#f5f8fb;white-space:nowrap}
+.mem-chart td{padding:3px;min-width:52px}
+.mem-chart tbody tr:not(:first-child)>*{border-top:1px solid #e5edf0}
+.mem-chart table .mem-cell{display:block;min-height:42px;text-align:center;padding:0 3px;white-space:nowrap;overflow-wrap:normal;border-radius:7px}
+.mem-chart table .mem-cell[aria-expanded=false]{background:#e8f0f4}
+.mem-chart table .mem-value{font-size:14px;white-space:nowrap}
+.mem-chart table .mem-cue{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.mem-chart table .mem-hidden{font-size:17px;letter-spacing:2px;background:none;min-height:40px}
+.mem-chart table .mem-cell[aria-expanded=false] .mem-value{display:block;visibility:hidden;height:0}
+.mem-cell:focus-visible,.mem-tools button:focus-visible,.mem-chart summary:focus-visible{outline:2px solid #638ca3;outline-offset:-2px}
+.mem-chart:has(td:nth-child(2):last-child) .mem-value{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:540px){
+ .mem-chart{padding-inline:6px}
+ .mem-chart th,.mem-chart table .mem-value{font-size:13px}
+ .mem-chart th{padding-inline:4px}
+ .mem-chart td{min-width:42px;padding:2px}
+ .mem-chart table .mem-cell{padding:0 2px}
+ .mem-cell{grid-template-columns:minmax(0,33fr) minmax(0,67fr)}
+ .mem-cue{font-size:13px}
+ .mem-value{font-size:14px}
+}
+/* Give wide paradigms a full row for the lemma on phone screens. */
+.mem-chart{container-type:inline-size}
+@container (max-width:345px){
+ .mem-chart.wide table,.mem-chart.wide thead,.mem-chart.wide tbody{display:block}
+ .mem-chart.wide tr{display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr))}
+ .mem-chart.wide th:first-child{grid-column:1/-1;position:static;text-align:left;padding:6px 10px}
+ .mem-chart.wide thead th:first-child{display:none}
+ .mem-chart.wide td{min-width:0}
+ .mem-chart.wide .mem-cell{padding:0}
+ .mem-chart.wide .mem-value{font-size:clamp(12px,4.8cqi,14px)}
+}
+@container (max-width:255px){
+ .mem-chart.wide[style*="columns:4"] tr{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .mem-chart.wide[style*="columns:4"] thead{display:none}
+ .mem-chart.wide[style*="columns:4"] td:before{content:attr(data-col);font-size:12px;color:#496574}
+}

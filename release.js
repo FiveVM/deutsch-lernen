@@ -1,7 +1,7 @@
 // Release checks do not reset storage or interrupt an exercise in progress.
 (function(){
  'use strict';
- const RELEASE=21, el=id=>document.getElementById(id);
+ const RELEASE=22, el=id=>document.getElementById(id);
  const label=n=>n>=20?'V0.'+n:'V'+n;
  const btn=el('checkUpdate'),speechBtn=el('checkUpdateSpeech'),banner=el('updateBanner');
  const setStatus=message=>{for(const id of ['updateStatus','updateStatusSpeech']){const e=el(id);if(e)e.textContent=message;}};
